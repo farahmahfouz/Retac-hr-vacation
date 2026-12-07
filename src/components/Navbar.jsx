@@ -1,0 +1,128 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Bell, ChevronDown, LogOut, Menu, Search, Settings as SettingsIcon } from 'lucide-react'
+import Avatar from './Avatar'
+import { useApp } from '../state/AppContext'
+
+export default function Navbar({ title, onOpenMenu }) {
+  const { employees, user, signOut } = useApp()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    const onClick = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false)
+        setSearchOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onClick)
+    return () => document.removeEventListener('mousedown', onClick)
+  }, [])
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return []
+    return employees
+      .filter((e) => e.name.toLowerCase().includes(q) || e.code.toLowerCase().includes(q) || e.department.toLowerCase().includes(q))
+      .slice(0, 6)
+  }, [employees, query])
+
+  const openEmployee = (code) => {
+    setQuery('')
+    setSearchOpen(false)
+    navigate(`/employees?employee=${code}`)
+  }
+
+  return (
+    <header className="flex h-[76px] shrink-0 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
+        <button type="button" onClick={onOpenMenu} className="rounded-xl border border-line bg-white p-2 text-ink-500 lg:hidden" aria-label="Open menu">
+          <Menu size={18} />
+        </button>
+        <h1 className="truncate text-[19px] font-extrabold tracking-tight text-ink-900 sm:text-[22px]">
+          {title}, <span className="font-semibold text-ink-400">Admin</span>
+        </h1>
+      </div>
+
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div className="relative hidden md:block" ref={searchOpen ? menuRef : null}>
+          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
+          <input
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setSearchOpen(true)
+            }}
+            onFocus={() => setSearchOpen(true)}
+            placeholder="Search"
+            className="h-11 w-[190px] rounded-full border border-line bg-white pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-300 outline-none transition focus:w-[240px] focus:border-brand-300 focus:ring-4 focus:ring-brand-100"
+          />
+          {searchOpen && results.length ? (
+            <div className="absolute left-0 top-[52px] z-30 w-[300px] overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+              {results.map((employee) => (
+                <button
+                  key={employee.id}
+                  type="button"
+                  onClick={() => openEmployee(employee.code)}
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition hover:bg-canvas"
+                >
+                  <Avatar name={employee.name} size={30} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold text-ink-900">{employee.name}</span>
+                    <span className="block truncate text-[11px] text-ink-400">
+                      {employee.code} · {employee.department}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <button type="button" className="relative rounded-full border border-line bg-white p-2.5 text-ink-500 transition hover:text-ink-900" aria-label="Notifications">
+          <Bell size={17} />
+          <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
+        </button>
+
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((value) => !value)}
+            className="flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-2.5 transition hover:border-brand-200"
+          >
+            <Avatar name={user?.displayName || 'Admin'} size={32} />
+            <span className="hidden text-[13px] font-bold text-ink-900 sm:block">{user?.displayName || 'Admin'}</span>
+            <ChevronDown size={15} className="text-ink-400" />
+          </button>
+          {menuOpen ? (
+            <div className="absolute right-0 top-[54px] z-30 w-[210px] overflow-hidden rounded-xl border border-line bg-white py-1.5 shadow-pop">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false)
+                  navigate('/settings')
+                }}
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-semibold text-ink-700 transition hover:bg-canvas"
+              >
+                <SettingsIcon size={16} className="text-ink-400" />
+                Settings
+              </button>
+              <button
+                type="button"
+                onClick={signOut}
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-semibold text-ink-700 transition hover:bg-canvas"
+              >
+                <LogOut size={16} className="text-ink-400" />
+                Sign out
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </header>
+  )
+}
