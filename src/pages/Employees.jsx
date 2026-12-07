@@ -7,6 +7,7 @@ import Avatar from '../components/Avatar'
 import EmployeeModal from './EmployeeModal'
 import { DonutChart, TrendChart } from '../components/Charts'
 import { useApp } from '../state/AppContext'
+import { useI18n } from '../i18n/I18nContext'
 import { annualEntitlement, computeBalance, yearlyTotal } from '../lib/leaveRules'
 import { leaveStyle } from '../lib/themeColors'
 import { useTheme } from '../state/ThemeContext'
@@ -14,6 +15,7 @@ import { daysInWindow, isoOf, monthShort, serviceYears, todayISO } from '../lib/
 
 export default function Employees() {
   const { employees, leaves, settings } = useApp()
+  const { t, locale } = useI18n()
   const { theme } = useTheme()
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState('')
@@ -61,9 +63,9 @@ export default function Employees() {
   ).length
 
   const donutData = [
-    { name: 'Annual', value: totals.annualUsed, color: leaveStyle('annual', theme).color },
-    { name: 'Casual', value: totals.casualUsed, color: leaveStyle('casual', theme).color },
-    { name: 'Official', value: totals.officialUsed, color: leaveStyle('official', theme).color },
+    { name: t('leaveTypes.annual'), value: totals.annualUsed, color: leaveStyle('annual', theme).color },
+    { name: t('leaveTypes.casual'), value: totals.casualUsed, color: leaveStyle('casual', theme).color },
+    { name: t('leaveTypes.official'), value: totals.officialUsed, color: leaveStyle('official', theme).color },
   ].filter((item) => item.value > 0)
 
   const trendData = useMemo(
@@ -74,9 +76,9 @@ export default function Employees() {
         const days = leaves
           .filter((leave) => leave.type !== 'official')
           .reduce((acc, leave) => acc + daysInWindow(leave.from, leave.to, start, end), 0)
-        return { month: monthShort(month), days }
+        return { month: monthShort(month, locale), days }
       }),
-    [leaves, year],
+    [leaves, year, locale],
   )
 
   const selectedCode = searchParams.get('employee')
@@ -88,30 +90,36 @@ export default function Employees() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Users} label="Total employees" value={employees.length} hint={`${departments.length} departments`} tone="flat" accent="brand" />
+        <StatCard icon={Users} label={t('employees.total')} value={employees.length} hint={t('employees.departmentsCount', { count: departments.length })} tone="flat" accent="brand" />
         <StatCard
           icon={CalendarClock}
-          label={`Days deducted ${year}`}
+          label={t('employees.daysDeducted', { year })}
           value={totals.used}
-          hint={`${totals.officialUsed} official days excluded`}
+          hint={t('employees.officialExcluded', { count: totals.officialUsed })}
           tone="up"
           accent="violet"
         />
         <StatCard
           icon={Wallet}
-          label="Balance remaining"
+          label={t('employees.balanceRemaining')}
           value={totals.remaining}
-          hint={totals.negative ? `${totals.negative} over balance` : 'All within balance'}
+          hint={totals.negative ? t('employees.overBalance', { count: totals.negative }) : t('employees.allWithin')}
           tone={totals.negative ? 'down' : 'up'}
           accent={totals.negative ? 'red' : 'green'}
         />
-        <StatCard icon={UserCheck} label="On leave today" value={onLeaveToday} hint={formatHint(today)} tone="flat" accent="amber" />
+        <StatCard icon={UserCheck} label={t('employees.onLeaveToday')} value={onLeaveToday} hint={t('employees.asOf', { date: formatHint(today, locale) })} tone="flat" accent="amber" />
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
         <Card className="xl:col-span-2">
-          <CardHeader title="Leave usage by type" subtitle={`All days recorded in ${year}, official holidays included`} />
-          <DonutChart data={donutData} total={totals.annualUsed + totals.casualUsed + totals.officialUsed} centerLabel="days recorded" />
+          <CardHeader title={t('employees.usageByType')} subtitle={t('employees.usageByTypeSub', { year })} />
+          <DonutChart
+            data={donutData}
+            total={totals.annualUsed + totals.casualUsed + totals.officialUsed}
+            centerLabel={t('employees.daysRecorded')}
+            daysLabel={t('days')}
+            emptyLabel={t('charts.noData')}
+          />
           <div className="mt-4 space-y-2">
             {donutData.length ? (
               donutData.map((item) => (
@@ -120,28 +128,30 @@ export default function Employees() {
                     <span className="h-2 w-2 rounded-full" style={{ background: item.color }} />
                     {item.name}
                   </span>
-                  <span className="text-[12px] font-bold text-ink-900">{item.value} d</span>
+                  <span className="text-[12px] font-bold text-ink-900">
+                    {item.value} {t('d')}
+                  </span>
                 </div>
               ))
             ) : (
-              <p className="text-[12px] text-ink-400">No leave recorded this year yet.</p>
+              <p className="text-[12px] text-ink-400">{t('employees.noLeaveYear')}</p>
             )}
           </div>
         </Card>
 
         <Card className="xl:col-span-3">
           <CardHeader
-            title="Leave days by month"
-            subtitle={`Annual and casual leave across ${year}`}
-            action={<span className="chip bg-brand-50 text-accent">Last 12 months</span>}
+            title={t('employees.daysByMonth')}
+            subtitle={t('employees.daysByMonthSub', { year })}
+            action={<span className="chip bg-brand-50 text-accent">{t('employees.last12')}</span>}
           />
-          <TrendChart data={trendData} />
+          <TrendChart data={trendData} daysLabel={t('days')} seriesLabel={t('charts.leaveDays')} />
           <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-ink-400">
             <span className="flex items-center gap-1.5">
-              <ArrowUpRight size={13} className="text-success" /> Peak month: {peakMonth(trendData)}
+              <ArrowUpRight size={13} className="text-success" /> {t('employees.peakMonth', { value: peakMonth(trendData, t) })}
             </span>
             <span className="flex items-center gap-1.5">
-              <ArrowDownRight size={13} className="text-danger" /> Official holidays are excluded from this chart
+              <ArrowDownRight size={13} className="text-danger" /> {t('employees.officialExcludedChart')}
             </span>
           </div>
         </Card>
@@ -150,17 +160,17 @@ export default function Employees() {
       <Card padded={false}>
         <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-[15px] font-bold text-ink-900">Employees</h3>
-            <p className="mt-0.5 text-xs text-ink-400">Click a row to see the month's usage and remaining balance.</p>
+            <h3 className="text-[15px] font-bold text-ink-900">{t('employees.tableTitle')}</h3>
+            <p className="mt-0.5 text-xs text-ink-400">{t('employees.tableSub')}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative">
-              <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-300" />
+              <Search size={15} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-300" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search name or code"
-                className="h-10 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-sm outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-100 sm:w-[210px]"
+                placeholder={t('employees.searchPlaceholder')}
+                className="h-10 w-full rounded-xl border border-line bg-surface ps-9 pe-3 text-sm outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-100 sm:w-[210px]"
               />
             </div>
             <select
@@ -168,7 +178,7 @@ export default function Employees() {
               onChange={(event) => setDepartment(event.target.value)}
               className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink-700 outline-none focus:border-brand-300"
             >
-              <option value="all">All departments</option>
+              <option value="all">{t('employees.allDepartments')}</option>
               {departments.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -179,16 +189,16 @@ export default function Employees() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="bg-canvas text-[11px] uppercase tracking-wide text-ink-400">
+          <table className="w-full min-w-[860px] text-start text-sm">
+            <thead className="bg-canvas text-[11px] font-semibold text-ink-400 ltr:uppercase ltr:tracking-wide">
               <tr>
-                <th className="px-5 py-3 font-semibold">Employee</th>
-                <th className="px-5 py-3 font-semibold">Department</th>
-                <th className="px-5 py-3 font-semibold">Service</th>
-                <th className="px-5 py-3 font-semibold">Annual</th>
-                <th className="px-5 py-3 font-semibold">Used</th>
-                <th className="px-5 py-3 font-semibold">Remaining</th>
-                <th className="px-5 py-3 font-semibold">Total / year</th>
+                <th className="px-5 py-3 font-semibold">{t('employees.colEmployee')}</th>
+                <th className="px-5 py-3 font-semibold">{t('employees.colDepartment')}</th>
+                <th className="px-5 py-3 font-semibold">{t('employees.colService')}</th>
+                <th className="px-5 py-3 font-semibold">{t('employees.colAnnual')}</th>
+                <th className="px-5 py-3 font-semibold">{t('employees.colUsed')}</th>
+                <th className="px-5 py-3 font-semibold">{t('employees.colRemaining')}</th>
+                <th className="px-5 py-3 font-semibold">{t('employees.colTotalYear')}</th>
                 <th className="px-5 py-3" />
               </tr>
             </thead>
@@ -211,15 +221,23 @@ export default function Employees() {
                       </div>
                     </td>
                     <td className="px-5 py-3 text-[13px] text-ink-500">{employee.department}</td>
-                    <td className="px-5 py-3 text-[13px] text-ink-500">{serviceYears(employee.joinDate)} yrs</td>
-                    <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">{annualEntitlement(employee)} d</td>
-                    <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">{balance.usedTotal} d</td>
-                    <td className="px-5 py-3">
-                      <span className={`chip ${negative ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>{balance.remaining} d</span>
+                    <td className="px-5 py-3 text-[13px] text-ink-500">{t('employees.years', { count: serviceYears(employee.joinDate) })}</td>
+                    <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">
+                      {annualEntitlement(employee)} {t('d')}
                     </td>
-                    <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">{yearlyTotal(employee)} d</td>
-                    <td className="px-5 py-3 text-right">
-                      <ChevronRight size={16} className="ml-auto text-ink-300" />
+                    <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">
+                      {balance.usedTotal} {t('d')}
+                    </td>
+                    <td className="px-5 py-3">
+                      <span className={`chip ${negative ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>
+                        {balance.remaining} {t('d')}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">
+                      {yearlyTotal(employee)} {t('d')}
+                    </td>
+                    <td className="px-5 py-3 text-end">
+                      <ChevronRight size={16} className="ms-auto text-ink-300 rtl:rotate-180" />
                     </td>
                   </tr>
                 )
@@ -227,7 +245,7 @@ export default function Employees() {
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-sm text-ink-400">
-                    No employees match that search.
+                    {t('employees.noMatch')}
                   </td>
                 </tr>
               ) : null}
@@ -241,11 +259,12 @@ export default function Employees() {
   )
 }
 
-function peakMonth(data) {
-  const top = data.reduce((best, item) => (item.days > best.days ? item : best), data[0] || { month: '—', days: 0 })
-  return top.days ? `${top.month} (${top.days} d)` : '—'
+function peakMonth(data, t) {
+  const top = data.reduce((best, item) => (item.days > best.days ? item : best), data[0] || { month: t('employees.peakEmpty'), days: 0 })
+  return top.days ? t('employees.peakValue', { month: top.month, days: top.days }) : t('employees.peakEmpty')
 }
 
-function formatHint(iso) {
-  return `As of ${new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`
+function formatHint(iso, locale) {
+  const tag = locale === 'ar' ? 'ar-EG' : 'en-GB'
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(tag, { day: '2-digit', month: 'short', year: 'numeric' })
 }

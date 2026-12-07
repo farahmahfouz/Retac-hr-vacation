@@ -3,24 +3,25 @@ import { Building2, Check, Plus, RotateCcw, Save, ShieldCheck, Trash2, UserPlus 
 import Card, { CardHeader } from '../components/Card'
 import Avatar from '../components/Avatar'
 import { useApp } from '../state/AppContext'
+import { useI18n } from '../i18n/I18nContext'
 import { ANNUAL_BASE_DAYS, ANNUAL_SENIOR_DAYS, DEFAULT_SETTINGS, SENIOR_YEARS, WEEKLY_REST_DAYS } from '../lib/leaveRules'
 import { formatDate, serviceYears, todayISO } from '../lib/date'
 
 const PERMISSIONS = [
-  { key: 'employees.view', label: 'View employees' },
-  { key: 'employees.manage', label: 'Add or edit employees' },
-  { key: 'leaves.view', label: 'View leaves' },
-  { key: 'leaves.create', label: 'Add leaves' },
-  { key: 'leaves.approve', label: 'Approve leaves' },
-  { key: 'reports.view', label: 'View reports' },
-  { key: 'settings.manage', label: 'Manage settings' },
+  { key: 'employees.view', labelKey: 'settings.permEmployeesView' },
+  { key: 'employees.manage', labelKey: 'settings.permEmployeesManage' },
+  { key: 'leaves.view', labelKey: 'settings.permLeavesView' },
+  { key: 'leaves.create', labelKey: 'settings.permLeavesCreate' },
+  { key: 'leaves.approve', labelKey: 'settings.permLeavesApprove' },
+  { key: 'reports.view', labelKey: 'settings.permReportsView' },
+  { key: 'settings.manage', labelKey: 'settings.permSettingsManage' },
 ]
 
 const TABS = [
-  { key: 'employees', label: 'Add employee' },
-  { key: 'departments', label: 'Departments' },
-  { key: 'roles', label: 'User roles' },
-  { key: 'rules', label: 'Leave rules' },
+  { key: 'employees', labelKey: 'settings.tabEmployees' },
+  { key: 'departments', labelKey: 'settings.tabDepartments' },
+  { key: 'roles', labelKey: 'settings.tabRoles' },
+  { key: 'rules', labelKey: 'settings.tabRules' },
 ]
 
 function nextCode(employees) {
@@ -47,6 +48,7 @@ export default function Settings() {
     resetDemoData,
     mode,
   } = useApp()
+  const { t, locale } = useI18n()
   const [tab, setTab] = useState('employees')
 
   const [employeeForm, setEmployeeForm] = useState({
@@ -74,7 +76,7 @@ export default function Settings() {
     event.preventDefault()
     setEmployeeError('')
     setEmployeeFlash('')
-    if (!employeeForm.name.trim()) return setEmployeeError('Enter the employee name.')
+    if (!employeeForm.name.trim()) return setEmployeeError(t('settings.enterName'))
     const department = departments.find((item) => item.id === employeeForm.departmentId)
     try {
       const created = await addEmployee({
@@ -82,15 +84,15 @@ export default function Settings() {
         name: employeeForm.name.trim(),
         email: employeeForm.email.trim(),
         departmentId: employeeForm.departmentId,
-        department: department?.name || 'Unassigned',
-        jobTitle: employeeForm.jobTitle.trim() || 'Team member',
+        department: department?.name || t('settings.unassigned'),
+        jobTitle: employeeForm.jobTitle.trim() || t('settings.teamMember'),
         joinDate: employeeForm.joinDate,
         status: 'active',
       })
-      setEmployeeFlash(`${created.name} added as ${created.code}.`)
+      setEmployeeFlash(t('settings.added', { name: created.name, code: created.code }))
       setEmployeeForm({ name: '', email: '', departmentId: departments[0]?.id || '', jobTitle: '', joinDate: todayISO() })
     } catch (error) {
-      setEmployeeError(error?.message || 'Could not add that employee.')
+      setEmployeeError(error?.message || t('settings.addError'))
     }
   }
 
@@ -110,7 +112,7 @@ export default function Settings() {
 
   const saveRules = async () => {
     await updateSettings({ casualOwnBucket: rules.casualOwnBucket, casualAllowance: Number(rules.casualAllowance) || 0 })
-    setRulesFlash('Leave rules saved.')
+    setRulesFlash(t('settings.rulesSaved'))
   }
 
   return (
@@ -125,7 +127,7 @@ export default function Settings() {
               tab === item.key ? 'bg-brand-600 text-white' : 'border border-line bg-surface text-ink-500 hover:text-ink-900'
             }`}
           >
-            {item.label}
+            {t(item.labelKey)}
           </button>
         ))}
       </div>
@@ -133,18 +135,18 @@ export default function Settings() {
       {tab === 'employees' ? (
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
           <Card className="xl:col-span-2">
-            <CardHeader title="Add employee" subtitle="The code is generated automatically." />
+            <CardHeader title={t('settings.addEmployee')} subtitle={t('settings.addEmployeeSub')} />
             <form onSubmit={submitEmployee} className="space-y-3">
               <div>
-                <label className="label">Full name</label>
-                <input value={employeeForm.name} onChange={(event) => setEmployeeForm({ ...employeeForm, name: event.target.value })} className="input" placeholder="e.g. Hana Samir" />
+                <label className="label">{t('settings.fullName')}</label>
+                <input value={employeeForm.name} onChange={(event) => setEmployeeForm({ ...employeeForm, name: event.target.value })} className="input" placeholder={t('settings.namePlaceholder')} />
               </div>
               <div>
-                <label className="label">Work email</label>
-                <input value={employeeForm.email} onChange={(event) => setEmployeeForm({ ...employeeForm, email: event.target.value })} className="input" placeholder="name@metrixa.co" />
+                <label className="label">{t('settings.workEmail')}</label>
+                <input value={employeeForm.email} onChange={(event) => setEmployeeForm({ ...employeeForm, email: event.target.value })} className="input" placeholder={t('settings.emailPlaceholder')} />
               </div>
               <div>
-                <label className="label">Department</label>
+                <label className="label">{t('settings.department')}</label>
                 <select value={employeeForm.departmentId} onChange={(event) => setEmployeeForm({ ...employeeForm, departmentId: event.target.value })} className="input">
                   {departments.map((department) => (
                     <option key={department.id} value={department.id}>
@@ -154,16 +156,16 @@ export default function Settings() {
                 </select>
               </div>
               <div>
-                <label className="label">Job title</label>
-                <input value={employeeForm.jobTitle} onChange={(event) => setEmployeeForm({ ...employeeForm, jobTitle: event.target.value })} className="input" placeholder="e.g. Marketing Specialist" />
+                <label className="label">{t('settings.jobTitle')}</label>
+                <input value={employeeForm.jobTitle} onChange={(event) => setEmployeeForm({ ...employeeForm, jobTitle: event.target.value })} className="input" placeholder={t('settings.jobPlaceholder')} />
               </div>
               <div>
-                <label className="label">Join date</label>
+                <label className="label">{t('settings.joinDate')}</label>
                 <input type="date" value={employeeForm.joinDate} onChange={(event) => setEmployeeForm({ ...employeeForm, joinDate: event.target.value })} className="input" />
               </div>
               <button type="submit" className="btn-primary w-full">
                 <UserPlus size={16} />
-                Add employee
+                {t('settings.addEmployee')}
               </button>
               {employeeError ? <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger">{employeeError}</p> : null}
               {employeeFlash ? <p className="rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success">{employeeFlash}</p> : null}
@@ -172,8 +174,8 @@ export default function Settings() {
 
           <Card className="xl:col-span-3" padded={false}>
             <div className="border-b border-line px-5 py-4">
-              <h3 className="text-[15px] font-bold text-ink-900">Employees</h3>
-              <p className="mt-0.5 text-xs text-ink-400">{employees.length} people</p>
+              <h3 className="text-[15px] font-bold text-ink-900">{t('nav.employees')}</h3>
+              <p className="mt-0.5 text-xs text-ink-400">{t('settings.people', { count: employees.length })}</p>
             </div>
             <div className="max-h-[560px] overflow-y-auto">
               {employees.map((employee) => (
@@ -182,14 +184,14 @@ export default function Settings() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-ink-900">{employee.name}</p>
                     <p className="truncate text-[11px] text-ink-400">
-                      {employee.code} · {employee.department} · {serviceYears(employee.joinDate)} yrs · joined {formatDate(employee.joinDate)}
+                      {employee.code} · {employee.department} · {t('settings.yrsJoined', { years: serviceYears(employee.joinDate), date: formatDate(employee.joinDate, { locale }) })}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => deleteEmployee(employee.id)}
                     className="rounded-lg p-1.5 text-ink-300 transition hover:bg-danger-soft hover:text-danger"
-                    title="Remove employee"
+                    title={t('settings.removeEmployee')}
                   >
                     <Trash2 size={15} />
                   </button>
@@ -203,27 +205,27 @@ export default function Settings() {
       {tab === 'departments' ? (
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
           <Card className="xl:col-span-2">
-            <CardHeader title="Add department" subtitle="Departments group employees in every page." />
+            <CardHeader title={t('settings.addDepartment')} subtitle={t('settings.addDepartmentSub')} />
             <form onSubmit={submitDepartment} className="space-y-3">
               <div>
-                <label className="label">Department name</label>
-                <input value={departmentForm.name} onChange={(event) => setDepartmentForm({ ...departmentForm, name: event.target.value })} className="input" placeholder="e.g. Marketing" />
+                <label className="label">{t('settings.departmentName')}</label>
+                <input value={departmentForm.name} onChange={(event) => setDepartmentForm({ ...departmentForm, name: event.target.value })} className="input" placeholder={t('settings.deptPlaceholder')} />
               </div>
               <div>
-                <label className="label">Manager (optional)</label>
-                <input value={departmentForm.manager} onChange={(event) => setDepartmentForm({ ...departmentForm, manager: event.target.value })} className="input" placeholder="e.g. Hana Samir" />
+                <label className="label">{t('settings.managerOptional')}</label>
+                <input value={departmentForm.manager} onChange={(event) => setDepartmentForm({ ...departmentForm, manager: event.target.value })} className="input" placeholder={t('settings.managerPlaceholder')} />
               </div>
               <button type="submit" className="btn-primary w-full">
                 <Building2 size={16} />
-                Add department
+                {t('settings.addDepartment')}
               </button>
             </form>
           </Card>
 
           <Card className="xl:col-span-3" padded={false}>
             <div className="border-b border-line px-5 py-4">
-              <h3 className="text-[15px] font-bold text-ink-900">Departments</h3>
-              <p className="mt-0.5 text-xs text-ink-400">{departments.length} departments</p>
+              <h3 className="text-[15px] font-bold text-ink-900">{t('settings.tabDepartments')}</h3>
+              <p className="mt-0.5 text-xs text-ink-400">{t('settings.departmentsCount', { count: departments.length })}</p>
             </div>
             {departments.map((department) => {
               const count = employees.filter((employee) => employee.departmentId === department.id || employee.department === department.name).length
@@ -235,14 +237,14 @@ export default function Settings() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-ink-900">{department.name}</p>
                     <p className="truncate text-[11px] text-ink-400">
-                      {department.manager ? `Manager: ${department.manager}` : 'No manager set'} · {count} employees
+                      {department.manager ? t('settings.manager', { name: department.manager }) : t('settings.noManager')} · {t('settings.employeesCount', { count })}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => deleteDepartment(department.id)}
                     className="rounded-lg p-1.5 text-ink-300 transition hover:bg-danger-soft hover:text-danger"
-                    title="Remove department"
+                    title={t('settings.removeDepartment')}
                   >
                     <Trash2 size={15} />
                   </button>
@@ -256,18 +258,18 @@ export default function Settings() {
       {tab === 'roles' ? (
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
           <Card className="xl:col-span-2">
-            <CardHeader title="Add user role" subtitle="Choose what this role is allowed to do." />
+            <CardHeader title={t('settings.addRole')} subtitle={t('settings.addRoleSub')} />
             <form onSubmit={submitRole} className="space-y-3">
               <div>
-                <label className="label">Role name</label>
-                <input value={roleForm.name} onChange={(event) => setRoleForm({ ...roleForm, name: event.target.value })} className="input" placeholder="e.g. Team Lead" />
+                <label className="label">{t('settings.roleName')}</label>
+                <input value={roleForm.name} onChange={(event) => setRoleForm({ ...roleForm, name: event.target.value })} className="input" placeholder={t('settings.rolePlaceholder')} />
               </div>
               <div>
-                <label className="label">Description</label>
-                <input value={roleForm.description} onChange={(event) => setRoleForm({ ...roleForm, description: event.target.value })} className="input" placeholder="What this role is for" />
+                <label className="label">{t('settings.description')}</label>
+                <input value={roleForm.description} onChange={(event) => setRoleForm({ ...roleForm, description: event.target.value })} className="input" placeholder={t('settings.descriptionPlaceholder')} />
               </div>
               <div>
-                <label className="label">Permissions</label>
+                <label className="label">{t('settings.permissions')}</label>
                 <div className="space-y-1.5">
                   {PERMISSIONS.map((permission) => {
                     const checked = roleForm.permissions.includes(permission.key)
@@ -283,14 +285,14 @@ export default function Settings() {
                               : [...roleForm.permissions, permission.key],
                           })
                         }
-                        className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-[12px] font-semibold transition ${
+                        className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-start text-[12px] font-semibold transition ${
                           checked ? 'border-brand-200 bg-brand-50 text-accent' : 'border-line bg-surface text-ink-500'
                         }`}
                       >
                         <span className={`flex h-4 w-4 items-center justify-center rounded ${checked ? 'bg-brand-600 text-white' : 'border border-line'}`}>
                           {checked ? <Check size={11} /> : null}
                         </span>
-                        {permission.label}
+                        {t(permission.labelKey)}
                       </button>
                     )
                   })}
@@ -298,15 +300,15 @@ export default function Settings() {
               </div>
               <button type="submit" className="btn-primary w-full">
                 <Plus size={16} />
-                Add role
+                {t('settings.addRoleBtn')}
               </button>
             </form>
           </Card>
 
           <Card className="xl:col-span-3" padded={false}>
             <div className="border-b border-line px-5 py-4">
-              <h3 className="text-[15px] font-bold text-ink-900">User roles</h3>
-              <p className="mt-0.5 text-xs text-ink-400">{roles.length} roles</p>
+              <h3 className="text-[15px] font-bold text-ink-900">{t('settings.tabRoles')}</h3>
+              <p className="mt-0.5 text-xs text-ink-400">{t('settings.rolesCount', { count: roles.length })}</p>
             </div>
             <div className="divide-y divide-line">
               {roles.map((role) => (
@@ -323,7 +325,7 @@ export default function Settings() {
                       type="button"
                       onClick={() => deleteRole(role.id)}
                       className="rounded-lg p-1.5 text-ink-300 transition hover:bg-danger-soft hover:text-danger"
-                      title="Remove role"
+                      title={t('settings.removeRole')}
                     >
                       <Trash2 size={15} />
                     </button>
@@ -331,7 +333,7 @@ export default function Settings() {
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {(role.permissions || []).map((key) => (
                       <span key={key} className="chip bg-canvas text-ink-500">
-                        {PERMISSIONS.find((permission) => permission.key === key)?.label || key}
+                        {t(PERMISSIONS.find((permission) => permission.key === key)?.labelKey || key)}
                       </span>
                     ))}
                   </div>
@@ -345,14 +347,14 @@ export default function Settings() {
       {tab === 'rules' ? (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           <Card>
-            <CardHeader title="Leave rules" subtitle="These figures follow your policy. They are fixed in version 1." />
+            <CardHeader title={t('settings.leaveRules')} subtitle={t('settings.leaveRulesSub')} />
             <div className="space-y-2">
               {[
-                ['Annual leave, first ten years', `${ANNUAL_BASE_DAYS} days / year`],
-                ['Annual leave, after ten years of service', `${ANNUAL_SENIOR_DAYS} days / year`],
-                ['Weekly rest', `${WEEKLY_REST_DAYS} days / year (one day a week)`],
-                ['Total per year', `${ANNUAL_BASE_DAYS + WEEKLY_REST_DAYS} days, or ${ANNUAL_SENIOR_DAYS + WEEKLY_REST_DAYS} after ${SENIOR_YEARS} years`],
-                ['Official holidays', 'Never deducted from any balance'],
+                [t('settings.ruleAnnualFirst'), t('settings.daysYear', { count: ANNUAL_BASE_DAYS })],
+                [t('settings.ruleAnnualSenior'), t('settings.daysYear', { count: ANNUAL_SENIOR_DAYS })],
+                [t('settings.ruleWeekly'), t('settings.weeklyRestValue', { count: WEEKLY_REST_DAYS })],
+                [t('settings.ruleTotal'), t('settings.totalValue', { base: ANNUAL_BASE_DAYS + WEEKLY_REST_DAYS, senior: ANNUAL_SENIOR_DAYS + WEEKLY_REST_DAYS, years: SENIOR_YEARS })],
+                [t('settings.ruleOfficial'), t('settings.officialNever')],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-4 py-3">
                   <span className="text-[12px] font-semibold text-ink-500">{label}</span>
@@ -363,26 +365,24 @@ export default function Settings() {
           </Card>
 
           <Card>
-            <CardHeader title="Casual leave" subtitle="How casual leave counts against the balance." />
+            <CardHeader title={t('settings.casualLeave')} subtitle={t('settings.casualSub')} />
             <div className="space-y-3">
               <button
                 type="button"
                 onClick={() => setRules({ ...rules, casualOwnBucket: !rules.casualOwnBucket })}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-left"
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-line px-4 py-3 text-start"
               >
                 <span>
-                  <span className="block text-[12px] font-bold text-ink-900">Casual leave has its own balance</span>
-                  <span className="mt-0.5 block text-[11px] text-ink-400">
-                    Off: casual days are deducted from the annual balance. On: they use a separate allowance.
-                  </span>
+                  <span className="block text-[12px] font-bold text-ink-900">{t('settings.casualOwn')}</span>
+                  <span className="mt-0.5 block text-[11px] text-ink-400">{t('settings.casualOwnHint')}</span>
                 </span>
                 <span className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition ${rules.casualOwnBucket ? 'bg-brand-600' : 'bg-[#DDE1EE] dark:bg-[#333A4C]'}`}>
-                  <span className={`h-5 w-5 rounded-full bg-white transition ${rules.casualOwnBucket ? 'translate-x-5' : ''}`} />
+                  <span className={`h-5 w-5 rounded-full bg-white transition ${rules.casualOwnBucket ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} />
                 </span>
               </button>
 
               <div>
-                <label className="label">Casual allowance (days per year)</label>
+                <label className="label">{t('settings.casualAllowance')}</label>
                 <input
                   type="number"
                   min="0"
@@ -395,7 +395,7 @@ export default function Settings() {
 
               <button type="button" onClick={saveRules} className="btn-primary w-full">
                 <Save size={16} />
-                Save leave rules
+                {t('settings.saveRules')}
               </button>
               {rulesFlash ? <p className="rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success">{rulesFlash}</p> : null}
 
@@ -405,12 +405,12 @@ export default function Settings() {
                   onClick={async () => {
                     await resetDemoData()
                     setRules({ casualOwnBucket: DEFAULT_SETTINGS.casualOwnBucket, casualAllowance: DEFAULT_SETTINGS.casualAllowance })
-                    setRulesFlash('Demo data restored to the original sample.')
+                    setRulesFlash(t('settings.demoRestored'))
                   }}
                   className="btn-ghost w-full"
                 >
                   <RotateCcw size={15} />
-                  Reset demo data
+                  {t('settings.resetDemo')}
                 </button>
               ) : null}
             </div>

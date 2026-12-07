@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { ArrowRight, Lock, Mail } from 'lucide-react'
 import { useApp } from '../state/AppContext'
+import { useI18n } from '../i18n/I18nContext'
+import LanguageToggle from '../components/LanguageToggle'
 
 export default function Login() {
   const { signIn, user, mode } = useApp()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [email, setEmail] = useState('bedairm25@gmail.com')
   const [password, setPassword] = useState('Faroha12345')
@@ -21,7 +24,7 @@ export default function Login() {
       await signIn(email.trim(), password)
       navigate('/employees', { replace: true })
     } catch (err) {
-      setError(err?.message || 'Could not sign in. Check your email and password.')
+      setError(err?.message || t('login.error'))
     } finally {
       setBusy(false)
     }
@@ -37,49 +40,54 @@ export default function Login() {
               <path d="M16 3.6v4.2M16 24.2v4.2" stroke="white" strokeWidth="3.4" strokeLinecap="round" />
             </svg>
           </span>
-          <span className="text-[22px] font-extrabold tracking-tight text-accent">Metrixa</span>
+          <span className="text-[22px] font-extrabold tracking-tight text-accent">Retac</span>
         </div>
 
         <div className="card p-7">
-          <h1 className="text-xl font-extrabold tracking-tight text-ink-900">Sign in to HR</h1>
-          <p className="mt-1 text-sm text-ink-400">Leave management for your team.</p>
+          <div className="mb-4 flex justify-start">
+            <LanguageToggle />
+          </div>
+          <h1 className="text-xl font-extrabold tracking-tight text-ink-900">{t('login.title')}</h1>
+          <p className="mt-1 text-sm text-ink-400">{t('login.subtitle')}</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div>
               <label className="label" htmlFor="email">
-                Work email
+                {t('login.email')}
               </label>
               <div className="relative">
-                <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
-                <input id="email" type="email" className="input pl-10" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" required />
+                <Mail size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
+                <input id="email" type="email" className="input ps-10" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t('login.emailPlaceholder')} required />
               </div>
             </div>
             <div>
               <label className="label" htmlFor="password">
-                Password
+                {t('login.password')}
               </label>
               <div className="relative">
-                <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
-                <input id="password" type="password" className="input pl-10" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" required />
+                <Lock size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
+                <input id="password" type="password" className="input ps-10" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t('login.passwordPlaceholder')} required />
               </div>
             </div>
 
             {error ? <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger">{error}</p> : null}
 
             <button type="submit" disabled={busy} className="btn-primary w-full">
-              {busy ? 'Signing in...' : 'Sign in'}
-              <ArrowRight size={16} />
+              {busy ? t('login.submitting') : t('login.submit')}
+              <ArrowRight size={16} className="rtl:rotate-180" />
             </button>
           </form>
 
           <div className="mt-5 rounded-xl bg-canvas px-4 py-3 text-[11px] leading-relaxed text-ink-500">
             {mode === 'demo' ? (
               <>
-                <span className="font-bold text-ink-700">Demo mode.</span> Any email and a password of 6 or more characters works. The sample data is stored in this browser only.
+                <span className="font-bold text-ink-700">{t('login.demo')}</span>
+                {t('login.demoHint')}
               </>
             ) : (
               <>
-                <span className="font-bold text-ink-700">Firestore mode.</span> Sign in with a user you created in Firebase Authentication.
+                <span className="font-bold text-ink-700">{t('login.firestore')}</span>
+                {t('login.firestoreHint')}
               </>
             )}
           </div>

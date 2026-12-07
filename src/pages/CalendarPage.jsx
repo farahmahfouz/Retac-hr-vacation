@@ -4,13 +4,19 @@ import Card, { CardHeader } from '../components/Card'
 import Avatar from '../components/Avatar'
 import LeaveBadge from '../components/LeaveBadge'
 import { useApp } from '../state/AppContext'
+import { useI18n } from '../i18n/I18nContext'
 import { LEAVE_TYPES } from '../lib/leaveRules'
 import { leaveStyle } from '../lib/themeColors'
 import { useTheme } from '../state/ThemeContext'
-import { addMonths, formatDate, isoOf, monthGrid, monthLabel, startOfMonth, todayISO, WEEKDAYS_SAT_START } from '../lib/date'
+import { addMonths, formatDate, isoOf, monthGrid, monthLabel, startOfMonth, todayISO, weekdaysSatStart } from '../lib/date'
+
+function leaveTypeLabel(t, value) {
+  return value === 'official' ? t('leaveTypes.official') : t(`leaveTypes.${value}`)
+}
 
 export default function CalendarPage() {
   const { leaves, employees } = useApp()
+  const { t, locale } = useI18n()
   const { theme } = useTheme()
   const [cursor, setCursor] = useState(() => startOfMonth(new Date()))
   const [selectedDay, setSelectedDay] = useState(todayISO())
@@ -39,7 +45,7 @@ export default function CalendarPage() {
   }, [leaves, cursor])
 
   const selectedLeaves = byDay.get(selectedDay) || []
-  const employeeName = (id) => employees.find((employee) => employee.id === id)?.name || 'Employee'
+  const employeeName = (id) => employees.find((employee) => employee.id === id)?.name || t('calendar.employee')
 
   return (
     <div className="space-y-5">
@@ -47,17 +53,17 @@ export default function CalendarPage() {
         <Card className="xl:col-span-2" padded={false}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
             <div>
-              <h3 className="text-[15px] font-bold text-ink-900">{monthLabel(cursor.getFullYear(), cursor.getMonth())}</h3>
-              <p className="mt-0.5 text-xs text-ink-400">{monthLeaves.length} leave records touch this month</p>
+              <h3 className="text-[15px] font-bold text-ink-900">{monthLabel(cursor.getFullYear(), cursor.getMonth(), locale)}</h3>
+              <p className="mt-0.5 text-xs text-ink-400">{t('calendar.recordsTouch', { count: monthLeaves.length })}</p>
             </div>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setCursor((date) => addMonths(date, -1))}
                 className="rounded-xl border border-line p-2 text-ink-500 transition hover:bg-canvas"
-                aria-label="Previous month"
+                aria-label={t('calendar.previousMonth')}
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={16} className="rtl:rotate-180" />
               </button>
               <button
                 type="button"
@@ -67,28 +73,28 @@ export default function CalendarPage() {
                 }}
                 className="rounded-xl border border-line px-3 py-2 text-[12px] font-semibold text-ink-700 transition hover:bg-canvas"
               >
-                Today
+                {t('calendar.today')}
               </button>
               <button
                 type="button"
                 onClick={() => setCursor((date) => addMonths(date, 1))}
                 className="rounded-xl border border-line p-2 text-ink-500 transition hover:bg-canvas"
-                aria-label="Next month"
+                aria-label={t('calendar.nextMonth')}
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={16} className="rtl:rotate-180" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 border-b border-line bg-canvas/60">
-            {WEEKDAYS_SAT_START.map((day) => (
-              <div key={day} className="px-2 py-2 text-center text-[11px] font-bold uppercase tracking-wide text-ink-400">
+          <div className="grid grid-cols-7 border-b border-line bg-canvas/60" dir="ltr">
+            {weekdaysSatStart(locale).map((day) => (
+              <div key={day} className="px-2 py-2 text-center text-[11px] font-bold text-ink-400 ltr:uppercase ltr:tracking-wide">
                 {day}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7">
+          <div className="grid grid-cols-7" dir="ltr">
             {grid.map((day) => {
               const iso = isoOf(day)
               const inMonth = day.getMonth() === cursor.getMonth()
@@ -125,7 +131,9 @@ export default function CalendarPage() {
                         </span>
                       )
                     })}
-                    {dayLeaves.length > 2 ? <span className="block px-1 text-[10px] font-semibold text-ink-400">+{dayLeaves.length - 2} more</span> : null}
+                    {dayLeaves.length > 2 ? (
+                      <span className="block px-1 text-[10px] font-semibold text-ink-400">{t('calendar.more', { count: dayLeaves.length - 2 })}</span>
+                    ) : null}
                   </div>
                 </button>
               )
@@ -138,20 +146,20 @@ export default function CalendarPage() {
               return (
                 <span key={type.value} className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-500">
                   <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
-                  {meta.label}
+                  {leaveTypeLabel(t, type.value)}
                 </span>
               )
             })}
             <span className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-400">
               <span className="h-2 w-2 rounded-sm bg-[#EFF1F8] dark:bg-[#262C3A]" />
-              Friday is the weekly rest day
+              {t('calendar.fridayRest')}
             </span>
           </div>
         </Card>
 
         <div className="space-y-5">
           <Card>
-            <CardHeader title="Day details" subtitle={formatDate(selectedDay, { weekday: 'long' })} />
+            <CardHeader title={t('calendar.dayDetails')} subtitle={formatDate(selectedDay, { weekday: 'long', locale })} />
             {selectedLeaves.length ? (
               <div className="space-y-2">
                 {selectedLeaves.map((leave) => (
@@ -160,7 +168,7 @@ export default function CalendarPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-bold text-ink-900">{employeeName(leave.employeeId)}</p>
                       <p className="text-[11px] text-ink-400">
-                        {formatDate(leave.from)} → {formatDate(leave.to)}
+                        {formatDate(leave.from, { locale })} → {formatDate(leave.to, { locale })}
                       </p>
                     </div>
                     <LeaveBadge type={leave.type} />
@@ -170,13 +178,13 @@ export default function CalendarPage() {
             ) : (
               <div className="flex flex-col items-center gap-2 rounded-xl bg-canvas px-4 py-8 text-center">
                 <CalendarDays size={20} className="text-ink-300" />
-                <p className="text-[12px] font-semibold text-ink-500">Nobody is on leave on this day.</p>
+                <p className="text-[12px] font-semibold text-ink-500">{t('calendar.nobody')}</p>
               </div>
             )}
           </Card>
 
           <Card>
-            <CardHeader title="This month" subtitle={`${monthLeaves.length} leave records`} />
+            <CardHeader title={t('calendar.thisMonth')} subtitle={t('calendar.recordsCount', { count: monthLeaves.length })} />
             <div className="space-y-2">
               {monthLeaves.slice(0, 6).map((leave) => (
                 <div key={leave.id} className="flex items-center justify-between gap-2 rounded-lg bg-canvas px-3 py-2">
@@ -187,7 +195,7 @@ export default function CalendarPage() {
                   <span className="h-2 w-2 rounded-full" style={{ background: leaveStyle(leave.type, theme).color }} />
                 </div>
               ))}
-              {monthLeaves.length === 0 ? <p className="text-[12px] text-ink-400">No leave in this month.</p> : null}
+              {monthLeaves.length === 0 ? <p className="text-[12px] text-ink-400">{t('calendar.noLeaveMonth')}</p> : null}
             </div>
           </Card>
         </div>

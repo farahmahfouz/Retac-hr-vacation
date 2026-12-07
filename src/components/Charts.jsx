@@ -15,7 +15,7 @@ function tooltipStyle(colors) {
   }
 }
 
-export function DonutChart({ data, total, centerLabel = 'days' }) {
+export function DonutChart({ data, total, centerLabel = 'days', daysLabel = 'days', emptyLabel = 'No data' }) {
   const colors = useChartColors()
   const sum = data.reduce((acc, item) => acc + item.value, 0)
   const { contentStyle, itemStyle, labelStyle } = tooltipStyle(colors)
@@ -24,7 +24,7 @@ export function DonutChart({ data, total, centerLabel = 'days' }) {
       <ResponsiveContainer width="100%" height={232}>
         <PieChart>
           <Pie
-            data={data.length ? data : [{ name: 'No data', value: 1, color: colors.empty }]}
+            data={data.length ? data : [{ name: emptyLabel, value: 1, color: colors.empty }]}
             dataKey="value"
             innerRadius={64}
             outerRadius={94}
@@ -37,7 +37,12 @@ export function DonutChart({ data, total, centerLabel = 'days' }) {
               <Cell key={`cell-${index}`} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip formatter={(value, name) => [`${value} days`, name]} contentStyle={contentStyle} itemStyle={itemStyle} labelStyle={labelStyle} />
+          <Tooltip
+            formatter={(value, name) => [`${value} ${daysLabel}`, name]}
+            contentStyle={contentStyle}
+            itemStyle={itemStyle}
+            labelStyle={labelStyle}
+          />
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
@@ -48,7 +53,7 @@ export function DonutChart({ data, total, centerLabel = 'days' }) {
   )
 }
 
-export function TrendChart({ data, color }) {
+export function TrendChart({ data, color, daysLabel = 'days', seriesLabel = 'Leave days' }) {
   const colors = useChartColors()
   const stroke = color || colors.accent
   const { contentStyle, itemStyle, labelStyle } = tooltipStyle(colors)
@@ -65,7 +70,7 @@ export function TrendChart({ data, color }) {
         <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: colors.tick }} dy={8} />
         <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: colors.tick }} width={44} allowDecimals={false} />
         <Tooltip
-          formatter={(value) => [`${value} days`, 'Leave days']}
+          formatter={(value) => [`${value} ${daysLabel}`, seriesLabel]}
           contentStyle={contentStyle}
           itemStyle={itemStyle}
           labelStyle={labelStyle}
