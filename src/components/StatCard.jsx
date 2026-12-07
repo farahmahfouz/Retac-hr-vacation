@@ -1,14 +1,14 @@
 export default function StatCard({ icon: Icon, label, value, hint, tone = 'up', accent = 'brand' }) {
   const accents = {
-    brand: 'bg-brand-50 text-brand-600',
-    green: 'bg-[#E9F9F0] text-[#12855A]',
-    amber: 'bg-[#FEF4E6] text-[#B45309]',
-    red: 'bg-[#FDECEC] text-[#C0392B]',
-    violet: 'bg-[#F0EBFF] text-[#6D28D9]',
+    brand: 'bg-brand-50 text-accent',
+    green: 'bg-success-soft text-success',
+    amber: 'bg-warning-soft text-warning',
+    red: 'bg-danger-soft text-danger',
+    violet: 'bg-violet-soft text-violet',
   }
   const tones = {
-    up: 'bg-[#E9F9F0] text-[#12855A]',
-    down: 'bg-[#FDECEC] text-[#C0392B]',
+    up: 'bg-success-soft text-success',
+    down: 'bg-danger-soft text-danger',
     flat: 'bg-canvas text-ink-400',
   }
   return (

@@ -4,11 +4,14 @@ import Card, { CardHeader } from '../components/Card'
 import Avatar from '../components/Avatar'
 import LeaveBadge from '../components/LeaveBadge'
 import { useApp } from '../state/AppContext'
-import { LEAVE_TYPES, leaveTypeMeta } from '../lib/leaveRules'
+import { LEAVE_TYPES } from '../lib/leaveRules'
+import { leaveStyle } from '../lib/themeColors'
+import { useTheme } from '../state/ThemeContext'
 import { addMonths, formatDate, isoOf, monthGrid, monthLabel, startOfMonth, todayISO, WEEKDAYS_SAT_START } from '../lib/date'
 
 export default function CalendarPage() {
   const { leaves, employees } = useApp()
+  const { theme } = useTheme()
   const [cursor, setCursor] = useState(() => startOfMonth(new Date()))
   const [selectedDay, setSelectedDay] = useState(todayISO())
   const today = todayISO()
@@ -99,7 +102,7 @@ export default function CalendarPage() {
                   type="button"
                   onClick={() => setSelectedDay(iso)}
                   className={`min-h-[92px] border-b border-r border-line p-1.5 text-left align-top transition last:border-r-0 ${
-                    !inMonth ? 'bg-canvas/40 text-ink-300' : isFriday ? 'bg-[#FBFBFE] hover:bg-canvas/70' : 'bg-white hover:bg-canvas/70'
+                    !inMonth ? 'bg-canvas/40 text-ink-300' : isFriday ? 'bg-[#FBFBFE] hover:bg-canvas/70 dark:bg-[#12161F] dark:hover:bg-canvas' : 'bg-surface hover:bg-canvas/70'
                   } ${isSelected ? 'ring-2 ring-inset ring-brand-400' : ''}`}
                 >
                   <span
@@ -111,7 +114,7 @@ export default function CalendarPage() {
                   </span>
                   <div className="mt-1 space-y-1">
                     {dayLeaves.slice(0, 2).map((leave) => {
-                      const meta = leaveTypeMeta(leave.type)
+                      const meta = leaveStyle(leave.type, theme)
                       return (
                         <span
                           key={leave.id}
@@ -130,14 +133,17 @@ export default function CalendarPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 px-5 py-3">
-            {LEAVE_TYPES.map((type) => (
-              <span key={type.value} className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-500">
-                <span className="h-2 w-2 rounded-full" style={{ background: type.color }} />
-                {type.label}
-              </span>
-            ))}
+            {LEAVE_TYPES.map((type) => {
+              const meta = leaveStyle(type.value, theme)
+              return (
+                <span key={type.value} className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-500">
+                  <span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />
+                  {meta.label}
+                </span>
+              )
+            })}
             <span className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-400">
-              <span className="h-2 w-2 rounded-sm bg-[#EFF1F8]" />
+              <span className="h-2 w-2 rounded-sm bg-[#EFF1F8] dark:bg-[#262C3A]" />
               Friday is the weekly rest day
             </span>
           </div>
@@ -178,7 +184,7 @@ export default function CalendarPage() {
                   <span className="text-[11px] text-ink-400">
                     {leave.from.slice(8)}–{leave.to.slice(8)}
                   </span>
-                  <span className="h-2 w-2 rounded-full" style={{ background: leaveTypeMeta(leave.type).color }} />
+                  <span className="h-2 w-2 rounded-full" style={{ background: leaveStyle(leave.type, theme).color }} />
                 </div>
               ))}
               {monthLeaves.length === 0 ? <p className="text-[12px] text-ink-400">No leave in this month.</p> : null}

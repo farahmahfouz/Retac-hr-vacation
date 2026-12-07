@@ -1,7 +1,7 @@
-import { leaveTypeMeta } from '../lib/leaveRules'
+import { useLeaveStyle } from '../lib/themeColors'
 
 export default function LeaveBadge({ type, children }) {
-  const meta = leaveTypeMeta(type)
+  const meta = useLeaveStyle(type)
   return (
     <span className="chip" style={{ background: meta.soft, color: meta.color }}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.color }} />
@@ -13,7 +13,7 @@ export default function LeaveBadge({ type, children }) {
 export function BalancePill({ value, suffix = 'days left' }) {
   const negative = value < 0
   return (
-    <span className={`chip ${negative ? 'bg-[#FDECEC] text-[#C0392B]' : value === 0 ? 'bg-[#FEF4E6] text-[#B45309]' : 'bg-[#E9F9F0] text-[#12855A]'}`}>
+    <span className={`chip ${negative ? 'bg-danger-soft text-danger' : value === 0 ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success'}`}>
       {value} {suffix}
     </span>
   )

@@ -122,7 +122,7 @@ export default function Settings() {
             type="button"
             onClick={() => setTab(item.key)}
             className={`rounded-xl px-4 py-2 text-[13px] font-semibold transition ${
-              tab === item.key ? 'bg-brand-600 text-white' : 'border border-line bg-white text-ink-500 hover:text-ink-900'
+              tab === item.key ? 'bg-brand-600 text-white' : 'border border-line bg-surface text-ink-500 hover:text-ink-900'
             }`}
           >
             {item.label}
@@ -165,8 +165,8 @@ export default function Settings() {
                 <UserPlus size={16} />
                 Add employee
               </button>
-              {employeeError ? <p className="rounded-xl bg-[#FDECEC] px-3.5 py-2.5 text-xs font-semibold text-[#C0392B]">{employeeError}</p> : null}
-              {employeeFlash ? <p className="rounded-xl bg-[#E9F9F0] px-3.5 py-2.5 text-xs font-semibold text-[#12855A]">{employeeFlash}</p> : null}
+              {employeeError ? <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger">{employeeError}</p> : null}
+              {employeeFlash ? <p className="rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success">{employeeFlash}</p> : null}
             </form>
           </Card>
 
@@ -188,7 +188,7 @@ export default function Settings() {
                   <button
                     type="button"
                     onClick={() => deleteEmployee(employee.id)}
-                    className="rounded-lg p-1.5 text-ink-300 transition hover:bg-[#FDECEC] hover:text-[#C0392B]"
+                    className="rounded-lg p-1.5 text-ink-300 transition hover:bg-danger-soft hover:text-danger"
                     title="Remove employee"
                   >
                     <Trash2 size={15} />
@@ -229,7 +229,7 @@ export default function Settings() {
               const count = employees.filter((employee) => employee.departmentId === department.id || employee.department === department.name).length
               return (
                 <div key={department.id} className="flex items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-accent">
                     <Building2 size={16} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -241,7 +241,7 @@ export default function Settings() {
                   <button
                     type="button"
                     onClick={() => deleteDepartment(department.id)}
-                    className="rounded-lg p-1.5 text-ink-300 transition hover:bg-[#FDECEC] hover:text-[#C0392B]"
+                    className="rounded-lg p-1.5 text-ink-300 transition hover:bg-danger-soft hover:text-danger"
                     title="Remove department"
                   >
                     <Trash2 size={15} />
@@ -284,7 +284,7 @@ export default function Settings() {
                           })
                         }
                         className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-[12px] font-semibold transition ${
-                          checked ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink-500'
+                          checked ? 'border-brand-200 bg-brand-50 text-accent' : 'border-line bg-surface text-ink-500'
                         }`}
                       >
                         <span className={`flex h-4 w-4 items-center justify-center rounded ${checked ? 'bg-brand-600 text-white' : 'border border-line'}`}>
@@ -314,7 +314,7 @@ export default function Settings() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="flex items-center gap-2 text-[13px] font-bold text-ink-900">
-                        <ShieldCheck size={15} className="text-brand-600" />
+                        <ShieldCheck size={15} className="text-accent" />
                         {role.name}
                       </p>
                       {role.description ? <p className="mt-1 text-[11px] text-ink-400">{role.description}</p> : null}
@@ -322,7 +322,7 @@ export default function Settings() {
                     <button
                       type="button"
                       onClick={() => deleteRole(role.id)}
-                      className="rounded-lg p-1.5 text-ink-300 transition hover:bg-[#FDECEC] hover:text-[#C0392B]"
+                      className="rounded-lg p-1.5 text-ink-300 transition hover:bg-danger-soft hover:text-danger"
                       title="Remove role"
                     >
                       <Trash2 size={15} />
@@ -376,7 +376,7 @@ export default function Settings() {
                     Off: casual days are deducted from the annual balance. On: they use a separate allowance.
                   </span>
                 </span>
-                <span className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition ${rules.casualOwnBucket ? 'bg-brand-600' : 'bg-[#DDE1EE]'}`}>
+                <span className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition ${rules.casualOwnBucket ? 'bg-brand-600' : 'bg-[#DDE1EE] dark:bg-[#333A4C]'}`}>
                   <span className={`h-5 w-5 rounded-full bg-white transition ${rules.casualOwnBucket ? 'translate-x-5' : ''}`} />
                 </span>
               </button>
@@ -397,7 +397,7 @@ export default function Settings() {
                 <Save size={16} />
                 Save leave rules
               </button>
-              {rulesFlash ? <p className="rounded-xl bg-[#E9F9F0] px-3.5 py-2.5 text-xs font-semibold text-[#12855A]">{rulesFlash}</p> : null}
+              {rulesFlash ? <p className="rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success">{rulesFlash}</p> : null}
 
               {mode === 'demo' ? (
                 <button

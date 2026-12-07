@@ -1,37 +1,51 @@
 /** @type {import('tailwindcss').Config} */
+
+// Every colour below resolves through a CSS variable defined in src/index.css.
+// The light values in that file are the exact hex codes this theme shipped with,
+// so light mode renders exactly as before. Dark mode only swaps the variables.
+const token = (name) => `rgb(var(${name}) / <alpha-value>)`
+
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
         brand: {
-          50: '#F1F2FE',
-          100: '#E7E9FE',
-          200: '#D3D6FD',
-          300: '#B4B9FB',
-          400: '#8E93F7',
-          500: '#6B6FF2',
-          600: '#4F46E5',
-          700: '#4338CA',
-          800: '#3730A3',
-          900: '#2E2A80',
+          50: token('--brand-50'),
+          100: token('--brand-100'),
+          200: token('--brand-200'),
+          300: token('--brand-300'),
+          400: token('--brand-400'),
+          500: token('--brand-500'),
+          600: token('--brand-600'),
+          700: token('--brand-700'),
+          800: token('--brand-800'),
+          900: token('--brand-900'),
         },
         ink: {
-          900: '#171A26',
-          700: '#3D4256',
-          500: '#6B7186',
-          400: '#8A8FA3',
-          300: '#A9AEC0',
+          900: token('--ink-900'),
+          700: token('--ink-700'),
+          500: token('--ink-500'),
+          400: token('--ink-400'),
+          300: token('--ink-300'),
         },
-        canvas: '#F6F7FB',
-        line: '#EDEFF6',
+        canvas: token('--canvas'),
+        surface: token('--surface'),
+        line: token('--line'),
+        scrim: token('--scrim'),
+        accent: token('--accent'),
+        success: { DEFAULT: token('--success'), soft: token('--success-soft') },
+        danger: { DEFAULT: token('--danger'), soft: token('--danger-soft') },
+        warning: { DEFAULT: token('--warning'), soft: token('--warning-soft') },
+        violet: { DEFAULT: token('--violet'), soft: token('--violet-soft') },
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(23,26,38,0.04), 0 8px 24px -12px rgba(23,26,38,0.10)',
-        pop: '0 24px 60px -20px rgba(23,26,38,0.25)',
+        card: 'var(--shadow-card)',
+        pop: 'var(--shadow-pop)',
       },
       borderRadius: { xl2: '18px' },
     },

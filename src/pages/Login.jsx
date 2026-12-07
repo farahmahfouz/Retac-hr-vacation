@@ -37,7 +37,7 @@ export default function Login() {
               <path d="M16 3.6v4.2M16 24.2v4.2" stroke="white" strokeWidth="3.4" strokeLinecap="round" />
             </svg>
           </span>
-          <span className="text-[22px] font-extrabold tracking-tight text-brand-600">Metrixa</span>
+          <span className="text-[22px] font-extrabold tracking-tight text-accent">Metrixa</span>
         </div>
 
         <div className="card p-7">
@@ -64,7 +64,7 @@ export default function Login() {
               </div>
             </div>
 
-            {error ? <p className="rounded-xl bg-[#FDECEC] px-3.5 py-2.5 text-xs font-semibold text-[#C0392B]">{error}</p> : null}
+            {error ? <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger">{error}</p> : null}
 
             <button type="submit" disabled={busy} className="btn-primary w-full">
               {busy ? 'Signing in...' : 'Sign in'}

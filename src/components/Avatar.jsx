@@ -1,11 +1,5 @@
-const PALETTE = [
-  ['#EEF0FF', '#4F46E5'],
-  ['#E9F9F0', '#12855A'],
-  ['#FEF4E6', '#B45309'],
-  ['#FDECEC', '#C0392B'],
-  ['#F0EBFF', '#6D28D9'],
-  ['#E6F6FB', '#0E7490'],
-]
+import { useTheme } from '../state/ThemeContext'
+import { avatarPalette } from '../lib/themeColors'
 
 function hash(text) {
   let value = 0
@@ -23,7 +17,9 @@ export function initials(name = '') {
 }
 
 export default function Avatar({ name = '', size = 36, className = '' }) {
-  const [bg, fg] = PALETTE[hash(name) % PALETTE.length]
+  const { theme } = useTheme()
+  const palette = avatarPalette(theme)
+  const [bg, fg] = palette[hash(name) % palette.length]
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold ${className}`}

@@ -4,13 +4,15 @@ import Modal from '../components/Modal'
 import LeaveBadge from '../components/LeaveBadge'
 import Avatar from '../components/Avatar'
 import { annualEntitlement, computeBalance, yearlyTotal } from '../lib/leaveRules'
+import { chartColors } from '../lib/themeColors'
+import { useTheme } from '../state/ThemeContext'
 import { addMonths, daysInWindow, formatDate, isoOf, monthLabel, serviceYears, startOfMonth } from '../lib/date'
 
 function Tile({ label, value, tone = 'default' }) {
   const tones = {
     default: 'text-ink-900',
-    good: 'text-[#12855A]',
-    bad: 'text-[#C0392B]',
+    good: 'text-success',
+    bad: 'text-danger',
   }
   return (
     <div className="rounded-xl border border-line px-4 py-3">
@@ -21,6 +23,8 @@ function Tile({ label, value, tone = 'default' }) {
 }
 
 export default function EmployeeModal({ employee, open, onClose, leaves, settings }) {
+  const { theme } = useTheme()
+  const chart = chartColors(theme)
   const [monthCursor, setMonthCursor] = useState(() => startOfMonth(new Date()))
 
   const year = new Date().getFullYear()
@@ -62,8 +66,8 @@ export default function EmployeeModal({ employee, open, onClose, leaves, setting
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="chip bg-white text-ink-500">{annualEntitlement(employee)} annual days / year</span>
-          <span className="chip bg-white text-ink-500">{yearlyTotal(employee)} total days / year</span>
+          <span className="chip bg-surface text-ink-500">{annualEntitlement(employee)} annual days / year</span>
+          <span className="chip bg-surface text-ink-500">{yearlyTotal(employee)} total days / year</span>
         </div>
       </div>
 
@@ -77,14 +81,14 @@ export default function EmployeeModal({ employee, open, onClose, leaves, setting
       <div className="mt-4">
         <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-ink-400">
           <span>Yearly balance used</span>
-          <span className={over ? 'text-[#C0392B]' : 'text-ink-500'}>
+          <span className={over ? 'text-danger' : 'text-ink-500'}>
             {balance.usedTotal} of {balance.annualEntitlement} days
           </span>
         </div>
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-canvas">
-          <div className="h-full rounded-full" style={{ width: `${usedRatio}%`, background: over ? '#EF4444' : '#4F46E5' }} />
+          <div className="h-full rounded-full" style={{ width: `${usedRatio}%`, background: over ? chart.danger : chart.accent }} />
         </div>
-        {over ? <p className="mt-1.5 text-[11px] font-semibold text-[#C0392B]">Over the yearly balance by {Math.abs(balance.remaining)} days.</p> : null}
+        {over ? <p className="mt-1.5 text-[11px] font-semibold text-danger">Over the yearly balance by {Math.abs(balance.remaining)} days.</p> : null}
       </div>
 
       <div className="mt-6 flex items-center justify-between">

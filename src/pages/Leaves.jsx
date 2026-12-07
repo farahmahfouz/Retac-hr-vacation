@@ -4,7 +4,9 @@ import Card, { CardHeader } from '../components/Card'
 import Avatar from '../components/Avatar'
 import LeaveBadge from '../components/LeaveBadge'
 import { useApp } from '../state/AppContext'
-import { computeBalance, leaveTypeMeta, LEAVE_TYPES } from '../lib/leaveRules'
+import { computeBalance, LEAVE_TYPES } from '../lib/leaveRules'
+import { leaveStyle, useLeaveStyle } from '../lib/themeColors'
+import { useTheme } from '../state/ThemeContext'
 import { daysInclusive, formatDate, todayISO } from '../lib/date'
 
 function EmployeeSelect({ employees, value, onChange }) {
@@ -23,7 +25,7 @@ function EmployeeSelect({ employees, value, onChange }) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 text-left text-sm outline-none focus:border-brand-300"
+        className="flex h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 text-left text-sm outline-none focus:border-brand-300"
       >
         {selected ? (
           <span className="flex min-w-0 items-center gap-2">
@@ -40,7 +42,7 @@ function EmployeeSelect({ employees, value, onChange }) {
       {open ? (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 right-0 top-[48px] z-20 overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+          <div className="absolute left-0 right-0 top-[48px] z-20 overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
             <div className="relative border-b border-line p-2">
               <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300" />
               <input
@@ -70,7 +72,7 @@ function EmployeeSelect({ employees, value, onChange }) {
                       {employee.code} · {employee.department}
                     </span>
                   </span>
-                  {employee.id === value ? <Check size={14} className="text-brand-600" /> : null}
+                  {employee.id === value ? <Check size={14} className="text-accent" /> : null}
                 </button>
               ))}
               {options.length === 0 ? <p className="px-3 py-4 text-center text-[12px] text-ink-400">No match.</p> : null}
@@ -84,7 +86,7 @@ function EmployeeSelect({ employees, value, onChange }) {
 
 function LeaveTypePicker({ value, onChange }) {
   const [open, setOpen] = useState(false)
-  const meta = leaveTypeMeta(value)
+  const meta = useLeaveStyle(value)
 
   return (
     <div className="relative flex h-[42px] items-center gap-2">
@@ -96,7 +98,7 @@ function LeaveTypePicker({ value, onChange }) {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         title="Choose leave type"
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-brand-300 text-brand-600 transition hover:bg-brand-50"
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-brand-300 text-accent transition hover:bg-brand-50"
       >
         <Plus size={15} />
       </button>
@@ -104,7 +106,7 @@ function LeaveTypePicker({ value, onChange }) {
       {open ? (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-[46px] z-20 w-[280px] overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+          <div className="absolute left-0 top-[46px] z-20 w-[280px] overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
             {LEAVE_TYPES.map((type) => (
               <button
                 key={type.value}
@@ -120,7 +122,7 @@ function LeaveTypePicker({ value, onChange }) {
                   <span className="block text-[13px] font-semibold text-ink-900">{type.label}</span>
                   <span className="block text-[11px] leading-snug text-ink-400">{type.help}</span>
                 </span>
-                {type.value === value ? <Check size={14} className="mt-1 text-brand-600" /> : null}
+                {type.value === value ? <Check size={14} className="mt-1 text-accent" /> : null}
               </button>
             ))}
           </div>
@@ -132,6 +134,7 @@ function LeaveTypePicker({ value, onChange }) {
 
 export default function Leaves() {
   const { employees, leaves, settings, addLeave, deleteLeave } = useApp()
+  const { theme } = useTheme()
   const [employeeId, setEmployeeId] = useState('')
   const [type, setType] = useState('annual')
   const [from, setFrom] = useState(todayISO())
@@ -237,13 +240,13 @@ export default function Leaves() {
                   </span>
                   <span>
                     After this leave:{' '}
-                    <span className={remainingAfter < 0 ? 'text-[#C0392B]' : 'text-[#12855A]'}>{remainingAfter} d</span>
+                    <span className={remainingAfter < 0 ? 'text-danger' : 'text-success'}>{remainingAfter} d</span>
                   </span>
                 </>
               ) : (
                 <span className="text-ink-400">Select an employee to see the balance.</span>
               )}
-              {type === 'official' ? <span className="text-[#12855A]">Official holidays are not deducted.</span> : null}
+              {type === 'official' ? <span className="text-success">Official holidays are not deducted.</span> : null}
             </div>
             <button type="submit" disabled={busy} className="btn-primary">
               <CalendarPlus size={16} />
@@ -251,8 +254,8 @@ export default function Leaves() {
             </button>
           </div>
 
-          {error ? <p className="rounded-xl bg-[#FDECEC] px-3.5 py-2.5 text-xs font-semibold text-[#C0392B]">{error}</p> : null}
-          {flash ? <p className="rounded-xl bg-[#E9F9F0] px-3.5 py-2.5 text-xs font-semibold text-[#12855A]">{flash}</p> : null}
+          {error ? <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger">{error}</p> : null}
+          {flash ? <p className="rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-semibold text-success">{flash}</p> : null}
         </form>
       </Card>
 
@@ -263,11 +266,14 @@ export default function Leaves() {
             <p className="mt-0.5 text-xs text-ink-400">{leaves.length} records · balance after each leave</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {LEAVE_TYPES.map((item) => (
-              <span key={item.value} className="chip" style={{ background: item.soft, color: item.color }}>
-                {item.label}
-              </span>
-            ))}
+            {LEAVE_TYPES.map((item) => {
+              const meta = leaveStyle(item.value, theme)
+              return (
+                <span key={item.value} className="chip" style={{ background: meta.soft, color: meta.color }}>
+                  {meta.label}
+                </span>
+              )
+            })}
           </div>
         </div>
 
@@ -307,7 +313,7 @@ export default function Leaves() {
                     {leave.type === 'official' ? (
                       <span className="text-[12px] font-semibold text-ink-400">Not deducted</span>
                     ) : (
-                      <span className={`chip ${leave.balanceAfter < 0 ? 'bg-[#FDECEC] text-[#C0392B]' : 'bg-[#E9F9F0] text-[#12855A]'}`}>
+                      <span className={`chip ${leave.balanceAfter < 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>
                         {leave.balanceAfter} d
                       </span>
                     )}
@@ -317,7 +323,7 @@ export default function Leaves() {
                     <button
                       type="button"
                       onClick={() => deleteLeave(leave.id)}
-                      className="rounded-lg p-1.5 text-ink-300 transition hover:bg-[#FDECEC] hover:text-[#C0392B]"
+                      className="rounded-lg p-1.5 text-ink-300 transition hover:bg-danger-soft hover:text-danger"
                       title="Delete this leave"
                     >
                       <Trash2 size={15} />

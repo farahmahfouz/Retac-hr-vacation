@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, ChevronDown, LogOut, Menu, Search, Settings as SettingsIcon } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, Moon, Search, Settings as SettingsIcon, Sun } from 'lucide-react'
 import Avatar from './Avatar'
 import { useApp } from '../state/AppContext'
+import { useTheme } from '../state/ThemeContext'
 
 export default function Navbar({ title, onOpenMenu }) {
   const { employees, user, signOut } = useApp()
+  const { isDark, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -40,7 +42,7 @@ export default function Navbar({ title, onOpenMenu }) {
   return (
     <header className="flex h-[76px] shrink-0 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
-        <button type="button" onClick={onOpenMenu} className="rounded-xl border border-line bg-white p-2 text-ink-500 lg:hidden" aria-label="Open menu">
+        <button type="button" onClick={onOpenMenu} className="rounded-xl border border-line bg-surface p-2 text-ink-500 lg:hidden" aria-label="Open menu">
           <Menu size={18} />
         </button>
         <h1 className="truncate text-[19px] font-extrabold tracking-tight text-ink-900 sm:text-[22px]">
@@ -59,10 +61,10 @@ export default function Navbar({ title, onOpenMenu }) {
             }}
             onFocus={() => setSearchOpen(true)}
             placeholder="Search"
-            className="h-11 w-[190px] rounded-full border border-line bg-white pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-300 outline-none transition focus:w-[240px] focus:border-brand-300 focus:ring-4 focus:ring-brand-100"
+            className="h-11 w-[190px] rounded-full border border-line bg-surface pl-10 pr-4 text-sm text-ink-900 placeholder:text-ink-300 outline-none transition focus:w-[240px] focus:border-brand-300 focus:ring-4 focus:ring-brand-100"
           />
           {searchOpen && results.length ? (
-            <div className="absolute left-0 top-[52px] z-30 w-[300px] overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+            <div className="absolute left-0 top-[52px] z-30 w-[300px] overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
               {results.map((employee) => (
                 <button
                   key={employee.id}
@@ -83,7 +85,7 @@ export default function Navbar({ title, onOpenMenu }) {
           ) : null}
         </div>
 
-        {/* <button type="button" className="relative rounded-full border border-line bg-white p-2.5 text-ink-500 transition hover:text-ink-900" aria-label="Notifications">
+        {/* <button type="button" className="relative rounded-full border border-line bg-surface p-2.5 text-ink-500 transition hover:text-ink-900" aria-label="Notifications">
           <Bell size={17} />
           <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
         </button> */}
@@ -92,16 +94,38 @@ export default function Navbar({ title, onOpenMenu }) {
           <button
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
-            className="flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-2.5 transition hover:border-brand-200"
+            className="flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-2.5 transition hover:border-brand-200"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
           >
             <Avatar name={user?.displayName || 'Admin'} size={32} />
             <span className="hidden text-[13px] font-bold text-ink-900 sm:block">{user?.displayName || 'Admin'}</span>
             <ChevronDown size={15} className="text-ink-400" />
           </button>
           {menuOpen ? (
-            <div className="absolute right-0 top-[54px] z-30 w-[210px] overflow-hidden rounded-xl border border-line bg-white py-1.5 shadow-pop">
+            <div role="menu" className="absolute right-0 top-[54px] z-30 w-[224px] overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-pop">
               <button
                 type="button"
+                role="switch"
+                aria-checked={isDark}
+                onClick={toggleTheme}
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-semibold text-ink-700 transition hover:bg-canvas"
+              >
+                {isDark ? <Moon size={16} className="text-accent" /> : <Sun size={16} className="text-ink-400" />}
+                Dark mode
+                <span
+                  aria-hidden="true"
+                  className={`ml-auto flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${
+                    isDark ? 'bg-brand-600' : 'bg-[#DDE1EE] dark:bg-[#333A4C]'
+                  }`}
+                >
+                  <span className={`h-4 w-4 rounded-full bg-white shadow-sm transition ${isDark ? 'translate-x-4' : ''}`} />
+                </span>
+              </button>
+              <div className="my-1 h-px bg-line" />
+              <button
+                type="button"
+                role="menuitem"
                 onClick={() => {
                   setMenuOpen(false)
                   navigate('/settings')
@@ -113,6 +137,7 @@ export default function Navbar({ title, onOpenMenu }) {
               </button>
               <button
                 type="button"
+                role="menuitem"
                 onClick={signOut}
                 className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-semibold text-ink-700 transition hover:bg-canvas"
               >

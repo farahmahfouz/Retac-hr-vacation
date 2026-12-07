@@ -19,9 +19,9 @@ export default function Modal({ open, onClose, title, subtitle, children, footer
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink-900/40 p-4 backdrop-blur-[2px] sm:items-center" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim/40 p-4 backdrop-blur-[2px] sm:items-center" onMouseDown={onClose}>
       <div
-        className={`my-auto w-full ${width} rounded-xl2 bg-white shadow-pop`}
+        className={`my-auto w-full ${width} rounded-xl2 bg-surface shadow-pop`}
         onMouseDown={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"

@@ -67,7 +67,7 @@ export default function Reports() {
           </div>
           <div className="flex items-end">
             <div className="flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-canvas px-3 text-[12px] font-semibold text-ink-500">
-              <CalendarRange size={15} className="text-brand-600" />
+              <CalendarRange size={15} className="text-accent" />
               {validRange ? `${formatDate(from)} → ${formatDate(to)}` : 'Pick a valid period'}
             </div>
           </div>
@@ -76,12 +76,12 @@ export default function Reports() {
 
       <div
         className={`card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between ${
-          matches.length ? 'border-[#C7EBD7] bg-[#F4FCF7]' : 'border-line'
+          matches.length ? 'border-[#C7EBD7] bg-[#F4FCF7] dark:border-[#1E4A36] dark:bg-[#0F2A20]' : 'border-line'
         }`}
       >
         <div className="flex items-start gap-3">
           {matches.length ? (
-            <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-[#12855A]" />
+            <CheckCircle2 size={22} className="mt-0.5 shrink-0 text-success" />
           ) : (
             <XCircle size={22} className="mt-0.5 shrink-0 text-ink-300" />
           )}
@@ -99,10 +99,10 @@ export default function Reports() {
           </div>
         </div>
         {balance ? (
-          <div className="flex shrink-0 items-center gap-4 rounded-xl bg-white px-4 py-3">
+          <div className="flex shrink-0 items-center gap-4 rounded-xl bg-surface px-4 py-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-400">Balance now</p>
-              <p className={`text-[17px] font-extrabold ${balance.remaining < 0 ? 'text-[#C0392B]' : 'text-ink-900'}`}>{balance.remaining} d</p>
+              <p className={`text-[17px] font-extrabold ${balance.remaining < 0 ? 'text-danger' : 'text-ink-900'}`}>{balance.remaining} d</p>
             </div>
             <div className="h-8 w-px bg-line" />
             <div>
@@ -165,7 +165,7 @@ export default function Reports() {
                   <p className="truncate text-[13px] font-semibold text-ink-900">{item.name}</p>
                   <p className="text-[11px] text-ink-400">{item.department}</p>
                 </div>
-                <span className="chip bg-brand-50 text-brand-600">{days} d</span>
+                <span className="chip bg-brand-50 text-accent">{days} d</span>
               </div>
             ))}
             {everyone.length === 0 ? <p className="px-5 py-8 text-center text-[12px] text-ink-400">No leave in this period.</p> : null}

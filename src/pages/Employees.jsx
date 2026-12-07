@@ -7,11 +7,14 @@ import Avatar from '../components/Avatar'
 import EmployeeModal from './EmployeeModal'
 import { DonutChart, TrendChart } from '../components/Charts'
 import { useApp } from '../state/AppContext'
-import { annualEntitlement, computeBalance, leaveTypeMeta, yearlyTotal } from '../lib/leaveRules'
+import { annualEntitlement, computeBalance, yearlyTotal } from '../lib/leaveRules'
+import { leaveStyle } from '../lib/themeColors'
+import { useTheme } from '../state/ThemeContext'
 import { daysInWindow, isoOf, monthShort, serviceYears, todayISO } from '../lib/date'
 
 export default function Employees() {
   const { employees, leaves, settings } = useApp()
+  const { theme } = useTheme()
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const [department, setDepartment] = useState('all')
@@ -58,9 +61,9 @@ export default function Employees() {
   ).length
 
   const donutData = [
-    { name: 'Annual', value: totals.annualUsed, color: leaveTypeMeta('annual').color },
-    { name: 'Casual', value: totals.casualUsed, color: leaveTypeMeta('casual').color },
-    { name: 'Official', value: totals.officialUsed, color: leaveTypeMeta('official').color },
+    { name: 'Annual', value: totals.annualUsed, color: leaveStyle('annual', theme).color },
+    { name: 'Casual', value: totals.casualUsed, color: leaveStyle('casual', theme).color },
+    { name: 'Official', value: totals.officialUsed, color: leaveStyle('official', theme).color },
   ].filter((item) => item.value > 0)
 
   const trendData = useMemo(
@@ -130,15 +133,15 @@ export default function Employees() {
           <CardHeader
             title="Leave days by month"
             subtitle={`Annual and casual leave across ${year}`}
-            action={<span className="chip bg-brand-50 text-brand-600">Last 12 months</span>}
+            action={<span className="chip bg-brand-50 text-accent">Last 12 months</span>}
           />
           <TrendChart data={trendData} />
           <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-ink-400">
             <span className="flex items-center gap-1.5">
-              <ArrowUpRight size={13} className="text-[#12855A]" /> Peak month: {peakMonth(trendData)}
+              <ArrowUpRight size={13} className="text-success" /> Peak month: {peakMonth(trendData)}
             </span>
             <span className="flex items-center gap-1.5">
-              <ArrowDownRight size={13} className="text-[#C0392B]" /> Official holidays are excluded from this chart
+              <ArrowDownRight size={13} className="text-danger" /> Official holidays are excluded from this chart
             </span>
           </div>
         </Card>
@@ -157,13 +160,13 @@ export default function Employees() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search name or code"
-                className="h-10 w-full rounded-xl border border-line bg-white pl-9 pr-3 text-sm outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-100 sm:w-[210px]"
+                className="h-10 w-full rounded-xl border border-line bg-surface pl-9 pr-3 text-sm outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-100 sm:w-[210px]"
               />
             </div>
             <select
               value={department}
               onChange={(event) => setDepartment(event.target.value)}
-              className="h-10 rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink-700 outline-none focus:border-brand-300"
+              className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink-700 outline-none focus:border-brand-300"
             >
               <option value="all">All departments</option>
               {departments.map((name) => (
@@ -212,7 +215,7 @@ export default function Employees() {
                     <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">{annualEntitlement(employee)} d</td>
                     <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">{balance.usedTotal} d</td>
                     <td className="px-5 py-3">
-                      <span className={`chip ${negative ? 'bg-[#FDECEC] text-[#C0392B]' : 'bg-[#E9F9F0] text-[#12855A]'}`}>{balance.remaining} d</span>
+                      <span className={`chip ${negative ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>{balance.remaining} d</span>
                     </td>
                     <td className="px-5 py-3 text-[13px] font-semibold text-ink-700">{yearlyTotal(employee)} d</td>
                     <td className="px-5 py-3 text-right">
