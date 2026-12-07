@@ -19,7 +19,7 @@ function Logo() {
           <path d="M16 3.6v4.2M16 24.2v4.2" stroke="white" strokeWidth="3.4" strokeLinecap="round" />
         </svg>
       </span>
-      <span className="text-[19px] font-extrabold tracking-tight text-brand-600">Metrixa</span>
+      <span className="text-[19px] font-extrabold tracking-tight text-brand-600">Retac</span>
     </div>
   )
 }
@@ -62,8 +62,8 @@ export default function Sidebar({ open, onClose, onOpenGuide }) {
           ))}
         </nav>
 
-        <p className="mb-2 mt-8 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-300">Help Center</p>
-        <div className="flex flex-col gap-1">
+        {/* <p className="mb-2 mt-8 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-300">Help Center</p> */}
+        {/* <div className="flex flex-col gap-1">
           <button
             type="button"
             onClick={onOpenGuide}
@@ -81,7 +81,7 @@ export default function Sidebar({ open, onClose, onOpenGuide }) {
             <LifeBuoy size={18} strokeWidth={2} className="text-ink-400" />
             Firebase docs
           </a>
-        </div>
+        </div> */}
 
         <div className="mt-auto pt-6">
           <div className="mb-3 flex items-center gap-2 rounded-xl bg-canvas px-3 py-2">

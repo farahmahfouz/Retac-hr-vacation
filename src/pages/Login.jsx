@@ -6,8 +6,8 @@ import { useApp } from '../state/AppContext'
 export default function Login() {
   const { signIn, user, mode } = useApp()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('admin@metrixa.co')
-  const [password, setPassword] = useState('metrixa123')
+  const [email, setEmail] = useState('bedairm25@gmail.com')
+  const [password, setPassword] = useState('Faroha12345')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 

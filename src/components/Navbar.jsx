@@ -83,10 +83,10 @@ export default function Navbar({ title, onOpenMenu }) {
           ) : null}
         </div>
 
-        <button type="button" className="relative rounded-full border border-line bg-white p-2.5 text-ink-500 transition hover:text-ink-900" aria-label="Notifications">
+        {/* <button type="button" className="relative rounded-full border border-line bg-white p-2.5 text-ink-500 transition hover:text-ink-900" aria-label="Notifications">
           <Bell size={17} />
           <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#EF4444]" />
-        </button>
+        </button> */}
 
         <div className="relative" ref={menuRef}>
           <button
