@@ -153,7 +153,6 @@ export default function Leaves() {
   const [type, setType] = useState('annual')
   const [from, setFrom] = useState(todayISO())
   const [to, setTo] = useState(todayISO())
-  const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [flash, setFlash] = useState('')
   const [busy, setBusy] = useState(false)
@@ -196,7 +195,6 @@ export default function Leaves() {
         from,
         to,
         days,
-        note: note.trim(),
       })
       const nextRemaining = balance.remaining - (type === 'official' ? 0 : days)
       setFlash(
@@ -208,7 +206,6 @@ export default function Leaves() {
           over: nextRemaining < 0 ? t('leaves.over') : '',
         }),
       )
-      setNote('')
       setEmployeeId('')
     } catch (err) {
       setError(err?.message || t('leaves.errSave'))
@@ -238,10 +235,6 @@ export default function Leaves() {
             <div className="lg:col-span-2">
               <label className="label">{t('leaves.leaveType')}</label>
               <LeaveTypePicker value={type} onChange={setType} />
-            </div>
-            <div className="lg:col-span-2">
-              <label className="label">{t('leaves.note')}</label>
-              <input value={note} onChange={(event) => setNote(event.target.value)} placeholder={t('leaves.reason')} className="input h-[42px]" />
             </div>
           </div>
 
