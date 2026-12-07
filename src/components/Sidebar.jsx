@@ -15,13 +15,7 @@ export const NAV_ITEMS = [
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-brand-600">
-        <svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <circle cx="16" cy="16" r="6.5" stroke="white" strokeWidth="3.4" />
-          <path d="M16 3.6v4.2M16 24.2v4.2" stroke="white" strokeWidth="3.4" strokeLinecap="round" />
-        </svg>
-      </span>
-      <span className="text-[19px] font-extrabold tracking-tight text-accent">Retac</span>
+      <img src='/logo.png' alt='logo-retac' className="w-36 h-auto mx-auto" />
     </div>
   )
 }
@@ -35,9 +29,8 @@ export default function Sidebar({ open, onClose }) {
     <>
       {open ? <div className="fixed inset-0 z-30 bg-scrim/30 lg:hidden" onClick={onClose} /> : null}
       <aside
-        className={`fixed inset-y-0 start-0 z-40 flex w-[248px] flex-col border-e border-line bg-surface px-4 py-6 transition-transform duration-200 lg:static lg:!translate-x-0 ${
-          open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
-        }`}
+        className={`fixed inset-y-0 start-0 z-40 flex w-[248px] flex-col border-e border-line bg-surface px-4 py-6 transition-transform duration-200 lg:static lg:!translate-x-0 ${open ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
+          }`}
       >
         <div className="px-2">
           <Logo />
@@ -51,8 +44,7 @@ export default function Sidebar({ open, onClose }) {
               to={to}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
-                  isActive ? 'bg-brand-50 font-bold text-accent' : 'font-medium text-ink-500 hover:bg-canvas hover:text-ink-900'
+                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${isActive ? 'bg-brand-50 font-bold text-accent' : 'font-medium text-ink-500 hover:bg-canvas hover:text-ink-900'
                 }`
               }
             >

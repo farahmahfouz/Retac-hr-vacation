@@ -34,19 +34,11 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-[420px]">
         <div className="mb-7 flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-brand-600">
-            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <circle cx="16" cy="16" r="6.5" stroke="white" strokeWidth="3.4" />
-              <path d="M16 3.6v4.2M16 24.2v4.2" stroke="white" strokeWidth="3.4" strokeLinecap="round" />
-            </svg>
-          </span>
-          <span className="text-[22px] font-extrabold tracking-tight text-accent">Retac</span>
+          <img src='/logo.png' alt='logo-retac' />
         </div>
 
         <div className="card p-7">
-          <div className="mb-4 flex justify-start">
-            <LanguageToggle />
-          </div>
+
           <h1 className="text-xl font-extrabold tracking-tight text-ink-900">{t('login.title')}</h1>
           <p className="mt-1 text-sm text-ink-400">{t('login.subtitle')}</p>
 
@@ -78,18 +70,10 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-5 rounded-xl bg-canvas px-4 py-3 text-[11px] leading-relaxed text-ink-500">
-            {mode === 'demo' ? (
-              <>
-                <span className="font-bold text-ink-700">{t('login.demo')}</span>
-                {t('login.demoHint')}
-              </>
-            ) : (
-              <>
-                <span className="font-bold text-ink-700">{t('login.firestore')}</span>
-                {t('login.firestoreHint')}
-              </>
-            )}
+          <div className="mt-5 rounded-xl px-4 py-3 text-[11px] leading-relaxed text-ink-500">
+            <div className="mb-4 flex justify-start">
+              <LanguageToggle />
+            </div>
           </div>
         </div>
       </div>
