@@ -53,7 +53,6 @@ export default function Settings() {
 
   const [employeeForm, setEmployeeForm] = useState({
     name: '',
-    email: '',
     departmentId: departments[0]?.id || '',
     jobTitle: '',
     joinDate: todayISO(),
@@ -82,7 +81,6 @@ export default function Settings() {
       const created = await addEmployee({
         code: nextCode(employees),
         name: employeeForm.name.trim(),
-        email: employeeForm.email.trim(),
         departmentId: employeeForm.departmentId,
         department: department?.name || t('settings.unassigned'),
         jobTitle: employeeForm.jobTitle.trim() || t('settings.teamMember'),
@@ -141,10 +139,7 @@ export default function Settings() {
                 <label className="label">{t('settings.fullName')}</label>
                 <input value={employeeForm.name} onChange={(event) => setEmployeeForm({ ...employeeForm, name: event.target.value })} className="input" placeholder={t('settings.namePlaceholder')} />
               </div>
-              <div>
-                <label className="label">{t('settings.workEmail')}</label>
-                <input value={employeeForm.email} onChange={(event) => setEmployeeForm({ ...employeeForm, email: event.target.value })} className="input" placeholder={t('settings.emailPlaceholder')} />
-              </div>
+
               <div>
                 <label className="label">{t('settings.department')}</label>
                 <select value={employeeForm.departmentId} onChange={(event) => setEmployeeForm({ ...employeeForm, departmentId: event.target.value })} className="input">
