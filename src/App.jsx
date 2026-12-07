@@ -7,16 +7,18 @@ import CalendarPage from './pages/CalendarPage'
 import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import { useApp } from './state/AppContext'
+import { useI18n } from './i18n/I18nContext'
 
 function Protected({ children }) {
   const { user, authReady, loading } = useApp()
+  const { t } = useI18n()
   const location = useLocation()
   if (!authReady || loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas">
         <div className="flex flex-col items-center gap-3">
           <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-600" />
-          <p className="text-xs font-semibold text-ink-400">Loading your workspace...</p>
+          <p className="text-xs font-semibold text-ink-400">{t('loadingWorkspace')}</p>
         </div>
       </div>
     )

@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
+import { useI18n } from '../i18n/I18nContext'
 
 export default function Modal({ open, onClose, title, subtitle, children, footer, width = 'max-w-2xl' }) {
+  const { t } = useI18n()
   useEffect(() => {
     if (!open) return undefined
     const onKey = (event) => {
@@ -31,7 +33,7 @@ export default function Modal({ open, onClose, title, subtitle, children, footer
             <h2 className="text-lg font-extrabold tracking-tight text-ink-900">{title}</h2>
             {subtitle ? <p className="mt-1 text-xs text-ink-400">{subtitle}</p> : null}
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-ink-400 transition hover:bg-canvas hover:text-ink-700" aria-label="Close">
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-ink-400 transition hover:bg-canvas hover:text-ink-700" aria-label={t('close')}>
             <X size={18} />
           </button>
         </div>

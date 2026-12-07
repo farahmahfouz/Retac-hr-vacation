@@ -1,11 +1,14 @@
 import { leaveTypeMeta } from '../lib/leaveRules'
+import { useI18n } from '../i18n/I18nContext'
 
 export default function LeaveBadge({ type, children }) {
   const meta = leaveTypeMeta(type)
+  const { t } = useI18n()
+  const label = type === 'official' ? t('leaveTypes.official') : t(`leaveTypes.${type}`)
   return (
     <span className="chip" style={{ background: meta.soft, color: meta.color }}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.color }} />
-      {children ?? meta.label}
+      {children ?? label}
     </span>
   )
 }

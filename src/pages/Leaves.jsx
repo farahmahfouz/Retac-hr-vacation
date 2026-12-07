@@ -4,10 +4,22 @@ import Card, { CardHeader } from '../components/Card'
 import Avatar from '../components/Avatar'
 import LeaveBadge from '../components/LeaveBadge'
 import { useApp } from '../state/AppContext'
+import { useI18n } from '../i18n/I18nContext'
 import { computeBalance, leaveTypeMeta, LEAVE_TYPES } from '../lib/leaveRules'
 import { daysInclusive, formatDate, todayISO } from '../lib/date'
 
+function leaveTypeLabel(t, value) {
+  return value === 'official' ? t('leaveTypes.official') : t(`leaveTypes.${value}`)
+}
+
+function leaveTypeHelp(t, value) {
+  if (value === 'annual') return t('leaveTypes.annualHelp')
+  if (value === 'casual') return t('leaveTypes.casualHelp')
+  return t('leaveTypes.officialHelp')
+}
+
 function EmployeeSelect({ employees, value, onChange }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const selected = employees.find((employee) => employee.id === value)
@@ -23,7 +35,7 @@ function EmployeeSelect({ employees, value, onChange }) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 text-left text-sm outline-none focus:border-brand-300"
+        className="flex h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-line bg-white px-3 text-start text-sm outline-none focus:border-brand-300"
       >
         {selected ? (
           <span className="flex min-w-0 items-center gap-2">
@@ -32,7 +44,7 @@ function EmployeeSelect({ employees, value, onChange }) {
             <span className="shrink-0 text-[11px] text-ink-400">{selected.code}</span>
           </span>
         ) : (
-          <span className="text-ink-300">Select employee by code or name</span>
+          <span className="text-ink-300">{t('leaves.selectEmployee')}</span>
         )}
         <ChevronDown size={15} className="shrink-0 text-ink-400" />
       </button>
@@ -40,15 +52,15 @@ function EmployeeSelect({ employees, value, onChange }) {
       {open ? (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 right-0 top-[48px] z-20 overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+          <div className="absolute start-0 end-0 top-[48px] z-20 overflow-hidden rounded-xl border border-line bg-white shadow-pop">
             <div className="relative border-b border-line p-2">
-              <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300" />
+              <Search size={14} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-300" />
               <input
                 autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Type a name or code"
-                className="h-9 w-full rounded-lg bg-canvas pl-8 pr-2 text-[13px] outline-none"
+                placeholder={t('leaves.typeNameOrCode')}
+                className="h-9 w-full rounded-lg bg-canvas ps-8 pe-2 text-[13px] outline-none"
               />
             </div>
             <div className="max-h-[220px] overflow-y-auto py-1">
@@ -61,7 +73,7 @@ function EmployeeSelect({ employees, value, onChange }) {
                     setOpen(false)
                     setQuery('')
                   }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition hover:bg-canvas"
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-start transition hover:bg-canvas"
                 >
                   <Avatar name={employee.name} size={26} />
                   <span className="min-w-0 flex-1">
@@ -73,7 +85,7 @@ function EmployeeSelect({ employees, value, onChange }) {
                   {employee.id === value ? <Check size={14} className="text-brand-600" /> : null}
                 </button>
               ))}
-              {options.length === 0 ? <p className="px-3 py-4 text-center text-[12px] text-ink-400">No match.</p> : null}
+              {options.length === 0 ? <p className="px-3 py-4 text-center text-[12px] text-ink-400">{t('leaves.noMatch')}</p> : null}
             </div>
           </div>
         </>
@@ -83,6 +95,7 @@ function EmployeeSelect({ employees, value, onChange }) {
 }
 
 function LeaveTypePicker({ value, onChange }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const meta = leaveTypeMeta(value)
 
@@ -90,12 +103,12 @@ function LeaveTypePicker({ value, onChange }) {
     <div className="relative flex h-[42px] items-center gap-2">
       <span className="chip" style={{ background: meta.soft, color: meta.color }}>
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: meta.color }} />
-        {meta.label}
+        {leaveTypeLabel(t, value)}
       </span>
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        title="Choose leave type"
+        title={t('leaves.chooseType')}
         className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-brand-300 text-brand-600 transition hover:bg-brand-50"
       >
         <Plus size={15} />
@@ -104,7 +117,7 @@ function LeaveTypePicker({ value, onChange }) {
       {open ? (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-[46px] z-20 w-[280px] overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+          <div className="absolute start-0 top-[46px] z-20 w-[280px] overflow-hidden rounded-xl border border-line bg-white shadow-pop">
             {LEAVE_TYPES.map((type) => (
               <button
                 key={type.value}
@@ -113,12 +126,12 @@ function LeaveTypePicker({ value, onChange }) {
                   onChange(type.value)
                   setOpen(false)
                 }}
-                className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition hover:bg-canvas"
+                className="flex w-full items-start gap-2.5 px-3 py-2.5 text-start transition hover:bg-canvas"
               >
                 <span className="mt-1 h-2 w-2 shrink-0 rounded-full" style={{ background: type.color }} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-ink-900">{type.label}</span>
-                  <span className="block text-[11px] leading-snug text-ink-400">{type.help}</span>
+                  <span className="block text-[13px] font-semibold text-ink-900">{leaveTypeLabel(t, type.value)}</span>
+                  <span className="block text-[11px] leading-snug text-ink-400">{leaveTypeHelp(t, type.value)}</span>
                 </span>
                 {type.value === value ? <Check size={14} className="mt-1 text-brand-600" /> : null}
               </button>
@@ -132,6 +145,7 @@ function LeaveTypePicker({ value, onChange }) {
 
 export default function Leaves() {
   const { employees, leaves, settings, addLeave, deleteLeave } = useApp()
+  const { t, locale } = useI18n()
   const [employeeId, setEmployeeId] = useState('')
   const [type, setType] = useState('annual')
   const [from, setFrom] = useState(todayISO())
@@ -147,7 +161,6 @@ export default function Leaves() {
   const remainingAfter = balance ? balance.remaining - (type === 'official' ? 0 : days) : null
 
   const rows = useMemo(() => {
-    // Running balance per employee, oldest leave first, so each row shows the balance after that leave.
     const running = {}
     const sorted = [...leaves].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
     const annotated = sorted.map((leave) => {
@@ -165,9 +178,9 @@ export default function Leaves() {
     event.preventDefault()
     setError('')
     setFlash('')
-    if (!selected) return setError('Choose the employee this leave belongs to.')
-    if (!from || !to) return setError('Pick a start date and an end date.')
-    if (to < from) return setError('The end date cannot be before the start date.')
+    if (!selected) return setError(t('leaves.errEmployee'))
+    if (!from || !to) return setError(t('leaves.errDates'))
+    if (to < from) return setError(t('leaves.errOrder'))
 
     setBusy(true)
     try {
@@ -184,14 +197,18 @@ export default function Leaves() {
       })
       const nextRemaining = balance.remaining - (type === 'official' ? 0 : days)
       setFlash(
-        `${days} ${days === 1 ? 'day' : 'days'} added for ${selected.name}. Remaining balance: ${nextRemaining} days${
-          nextRemaining < 0 ? ' (over the balance)' : ''
-        }.`,
+        t('leaves.flash', {
+          days,
+          unit: days === 1 ? t('day') : t('days'),
+          name: selected.name,
+          remaining: nextRemaining,
+          over: nextRemaining < 0 ? t('leaves.over') : '',
+        }),
       )
       setNote('')
       setEmployeeId('')
     } catch (err) {
-      setError(err?.message || 'Could not save that leave.')
+      setError(err?.message || t('leaves.errSave'))
     } finally {
       setBusy(false)
     }
@@ -200,54 +217,62 @@ export default function Leaves() {
   return (
     <div className="space-y-5">
       <Card>
-        <CardHeader title="Add leave" subtitle="Pick the employee, the dates and the leave type. Annual and casual leave are deducted from the yearly balance." />
+        <CardHeader title={t('leaves.addTitle')} subtitle={t('leaves.addSub')} />
         <form onSubmit={submit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <label className="label">Employee</label>
+              <label className="label">{t('leaves.employee')}</label>
               <EmployeeSelect employees={employees} value={employeeId} onChange={setEmployeeId} />
             </div>
             <div className="lg:col-span-2">
-              <label className="label">From</label>
+              <label className="label">{t('leaves.from')}</label>
               <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="input h-[42px]" />
             </div>
             <div className="lg:col-span-2">
-              <label className="label">To</label>
+              <label className="label">{t('leaves.to')}</label>
               <input type="date" value={to} onChange={(event) => setTo(event.target.value)} className="input h-[42px]" />
             </div>
             <div className="lg:col-span-2">
-              <label className="label">Leave type</label>
+              <label className="label">{t('leaves.leaveType')}</label>
               <LeaveTypePicker value={type} onChange={setType} />
             </div>
             <div className="lg:col-span-2">
-              <label className="label">Note (optional)</label>
-              <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Reason" className="input h-[42px]" />
+              <label className="label">{t('leaves.note')}</label>
+              <input value={note} onChange={(event) => setNote(event.target.value)} placeholder={t('leaves.reason')} className="input h-[42px]" />
             </div>
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl bg-canvas px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-4 text-[12px] font-semibold text-ink-500">
               <span>
-                Length: <span className="text-ink-900">{days || 0} {days === 1 ? 'day' : 'days'}</span>
+                {t('leaves.length')}{' '}
+                <span className="text-ink-900">
+                  {days || 0} {days === 1 ? t('day') : t('days')}
+                </span>
               </span>
               {balance ? (
                 <>
                   <span>
-                    Current balance: <span className="text-ink-900">{balance.remaining} d</span>
+                    {t('leaves.currentBalance')}{' '}
+                    <span className="text-ink-900">
+                      {balance.remaining} {t('d')}
+                    </span>
                   </span>
                   <span>
-                    After this leave:{' '}
-                    <span className={remainingAfter < 0 ? 'text-[#C0392B]' : 'text-[#12855A]'}>{remainingAfter} d</span>
+                    {t('leaves.afterLeave')}{' '}
+                    <span className={remainingAfter < 0 ? 'text-[#C0392B]' : 'text-[#12855A]'}>
+                      {remainingAfter} {t('d')}
+                    </span>
                   </span>
                 </>
               ) : (
-                <span className="text-ink-400">Select an employee to see the balance.</span>
+                <span className="text-ink-400">{t('leaves.selectToSee')}</span>
               )}
-              {type === 'official' ? <span className="text-[#12855A]">Official holidays are not deducted.</span> : null}
+              {type === 'official' ? <span className="text-[#12855A]">{t('leaves.officialNotDeducted')}</span> : null}
             </div>
             <button type="submit" disabled={busy} className="btn-primary">
               <CalendarPlus size={16} />
-              {busy ? 'Saving...' : 'Add leave'}
+              {busy ? t('leaves.saving') : t('leaves.add')}
             </button>
           </div>
 
@@ -259,29 +284,29 @@ export default function Leaves() {
       <Card padded={false}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div>
-            <h3 className="text-[15px] font-bold text-ink-900">Leave records</h3>
-            <p className="mt-0.5 text-xs text-ink-400">{leaves.length} records · balance after each leave</p>
+            <h3 className="text-[15px] font-bold text-ink-900">{t('leaves.records')}</h3>
+            <p className="mt-0.5 text-xs text-ink-400">{t('leaves.recordsSub', { count: leaves.length })}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {LEAVE_TYPES.map((item) => (
               <span key={item.value} className="chip" style={{ background: item.soft, color: item.color }}>
-                {item.label}
+                {leaveTypeLabel(t, item.value)}
               </span>
             ))}
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-canvas text-[11px] uppercase tracking-wide text-ink-400">
+          <table className="w-full min-w-[900px] text-start text-sm">
+            <thead className="bg-canvas text-[11px] font-semibold text-ink-400 ltr:uppercase ltr:tracking-wide">
               <tr>
-                <th className="px-5 py-3 font-semibold">Employee</th>
-                <th className="px-5 py-3 font-semibold">Type</th>
-                <th className="px-5 py-3 font-semibold">From</th>
-                <th className="px-5 py-3 font-semibold">To</th>
-                <th className="px-5 py-3 font-semibold">Days</th>
-                <th className="px-5 py-3 font-semibold">Balance after</th>
-                <th className="px-5 py-3 font-semibold">Note</th>
+                <th className="px-5 py-3 font-semibold">{t('leaves.colEmployee')}</th>
+                <th className="px-5 py-3 font-semibold">{t('leaves.colType')}</th>
+                <th className="px-5 py-3 font-semibold">{t('leaves.colFrom')}</th>
+                <th className="px-5 py-3 font-semibold">{t('leaves.colTo')}</th>
+                <th className="px-5 py-3 font-semibold">{t('leaves.colDays')}</th>
+                <th className="px-5 py-3 font-semibold">{t('leaves.colBalanceAfter')}</th>
+                <th className="px-5 py-3 font-semibold">{t('leaves.colNote')}</th>
                 <th className="px-5 py-3" />
               </tr>
             </thead>
@@ -300,25 +325,25 @@ export default function Leaves() {
                   <td className="px-5 py-3">
                     <LeaveBadge type={leave.type} />
                   </td>
-                  <td className="px-5 py-3 text-[13px] text-ink-700">{formatDate(leave.from)}</td>
-                  <td className="px-5 py-3 text-[13px] text-ink-700">{formatDate(leave.to)}</td>
+                  <td className="px-5 py-3 text-[13px] text-ink-700">{formatDate(leave.from, { locale })}</td>
+                  <td className="px-5 py-3 text-[13px] text-ink-700">{formatDate(leave.to, { locale })}</td>
                   <td className="px-5 py-3 text-[13px] font-semibold text-ink-900">{leave.days}</td>
                   <td className="px-5 py-3">
                     {leave.type === 'official' ? (
-                      <span className="text-[12px] font-semibold text-ink-400">Not deducted</span>
+                      <span className="text-[12px] font-semibold text-ink-400">{t('leaves.notDeducted')}</span>
                     ) : (
                       <span className={`chip ${leave.balanceAfter < 0 ? 'bg-[#FDECEC] text-[#C0392B]' : 'bg-[#E9F9F0] text-[#12855A]'}`}>
-                        {leave.balanceAfter} d
+                        {leave.balanceAfter} {t('d')}
                       </span>
                     )}
                   </td>
                   <td className="px-5 py-3 text-[12px] text-ink-400">{leave.note || '—'}</td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-3 text-end">
                     <button
                       type="button"
                       onClick={() => deleteLeave(leave.id)}
                       className="rounded-lg p-1.5 text-ink-300 transition hover:bg-[#FDECEC] hover:text-[#C0392B]"
-                      title="Delete this leave"
+                      title={t('leaves.deleteLeave')}
                     >
                       <Trash2 size={15} />
                     </button>
@@ -328,7 +353,7 @@ export default function Leaves() {
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-sm text-ink-400">
-                    No leaves recorded yet. Add the first one above.
+                    {t('leaves.empty')}
                   </td>
                 </tr>
               ) : null}

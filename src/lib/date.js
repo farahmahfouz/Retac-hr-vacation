@@ -1,6 +1,21 @@
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-export const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-export const WEEKDAYS_SAT_START = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+const MONTHS = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+}
+export const MONTHS_SHORT = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+}
+const WEEKDAYS = {
+  en: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+  ar: ['سبت', 'أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'],
+}
+
+export const WEEKDAYS_SAT_START = WEEKDAYS.en
+
+export function weekdaysSatStart(locale = 'en') {
+  return WEEKDAYS[locale] || WEEKDAYS.en
+}
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -37,21 +52,26 @@ export function daysInclusive(fromISO, toISO) {
 export function formatDate(iso, opts = {}) {
   const d = parseDate(iso)
   if (!d) return ''
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', ...opts })
+  const { locale = 'en', ...rest } = opts
+  const tag = locale === 'ar' ? 'ar-EG' : 'en-GB'
+  return d.toLocaleDateString(tag, { day: '2-digit', month: 'short', year: 'numeric', ...rest })
 }
 
-export function formatShort(iso) {
+export function formatShort(iso, locale = 'en') {
   const d = parseDate(iso)
   if (!d) return ''
-  return `${pad(d.getDate())} ${MONTHS_SHORT[d.getMonth()]}`
+  const months = MONTHS_SHORT[locale] || MONTHS_SHORT.en
+  return `${pad(d.getDate())} ${months[d.getMonth()]}`
 }
 
-export function monthLabel(year, month) {
-  return `${MONTHS[month]} ${year}`
+export function monthLabel(year, month, locale = 'en') {
+  const months = MONTHS[locale] || MONTHS.en
+  return `${months[month]} ${year}`
 }
 
-export function monthShort(month) {
-  return MONTHS_SHORT[month]
+export function monthShort(month, locale = 'en') {
+  const months = MONTHS_SHORT[locale] || MONTHS_SHORT.en
+  return months[month]
 }
 
 // Grid of 6 weeks starting on Saturday (Egyptian work week), covering the given month.

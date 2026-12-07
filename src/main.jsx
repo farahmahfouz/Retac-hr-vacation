@@ -3,14 +3,17 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { AppProvider } from './state/AppContext.jsx'
+import { I18nProvider } from './i18n/I18nContext.jsx'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      <AppProvider>
-        <App />
-      </AppProvider>
+      <I18nProvider>
+        <AppProvider>
+          <App />
+        </AppProvider>
+      </I18nProvider>
     </BrowserRouter>
   </React.StrictMode>,
 )
