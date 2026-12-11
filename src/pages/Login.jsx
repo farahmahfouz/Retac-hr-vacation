@@ -34,7 +34,7 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-[420px]">
         <div className="mb-7 flex items-center justify-center gap-2.5">
-          <img src='/logo.png' alt='logo-retac' />
+          <img src='/logo.png' alt='logo-retac' className='w-40 h-auto' />
         </div>
 
         <div className="card p-7">
